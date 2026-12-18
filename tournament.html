@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Copyright (c) 2026 poker.jp -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<title>トーナメント管理 | poker.jp</title>
+<meta name="description" content="ポーカートーナメントの管理ツール。参加者のCSV登録、席決め、追加参加、テーブルのバランス調整、表示画面に対応。">
+<link rel="canonical" href="https://poker.jp/tourney/tournament.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="poker.jp">
+<meta property="og:title" content="トーナメント管理 | poker.jp">
+<meta property="og:description" content="ポーカートーナメントの管理ツール。参加者のCSV登録、席決め、追加参加、テーブルのバランス調整、表示画面に対応。">
+<meta property="og:url" content="https://poker.jp/tourney/tournament.html">
+<meta property="og:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="トーナメント管理 | poker.jp">
+<meta name="twitter:description" content="ポーカートーナメントの管理ツール。参加者のCSV登録、席決め、追加参加、テーブルのバランス調整、表示画面に対応。">
+<meta name="twitter:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:image:alt" content="poker.jp ♠ 日本語ポーカー情報サイト">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "poker.jp", "item": "https://poker.jp/"}, {"@type": "ListItem", "position": 2, "name": "トーナメント管理", "item": "https://poker.jp/tourney/tournament.html"}]}</script>
+<style>a:where(:link,:visited){color:var(--gold,#e0b659)}
+:root{--bg:#0f3b2e;--panel:#0a2a20;--ink:#f4efdf;--mute:#9fb8a9;--gold:#e0b659;--warn:#ff8a5c;--line:#2c5a49}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
+main{max-width:1100px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 14px 40px;display:flex;flex-direction:column;gap:14px}
+h1{font-size:22px;margin:0}h2{font-size:16px;margin:0;color:var(--gold)}h3{font-size:17px;margin:0}
+.k{color:var(--mute);font-size:13px;margin:0}.warn{color:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--mute)}
+input,textarea,select,button{font:inherit;color:var(--ink)}
+/* iOS Safari は 16px 未満の入力欄にフォーカスすると画面を拡大してしまう。ラベル内でも 16px にそろえる */
+input,textarea,select{font-size:16px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;min-width:0}
+textarea{width:100%;min-height:90px;resize:vertical}
+button{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--gold)}button:disabled{opacity:.45;cursor:default}
+button.pri{background:var(--gold);border-color:var(--gold);color:#1a1a10;font-weight:700}
+button.sm{padding:3px 9px;font-size:13px}
+@media (pointer:coarse){button.sm{min-height:44px;min-width:44px;font-size:14px}.seat .op{gap:8px}}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sum{font-size:18px;margin:0}.sum b{color:var(--gold);font-variant-numeric:tabular-nums}
+.tbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.tb{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px}
+.tb h3 small{color:var(--mute);font-weight:400;font-size:.8em;margin-left:6px}
+.seats{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}
+.seat{display:flex;align-items:center;gap:8px;padding:3px 6px;border-radius:6px;background:var(--bg)}
+.seat b{width:1.6em;text-align:center;color:var(--gold);font-variant-numeric:tabular-nums}
+.seat .nm{flex:1;overflow-wrap:anywhere}
+.seat.empty{opacity:.45;background:none;border:1px dashed var(--line)}
+.seat.hit{outline:3px solid var(--gold);background:#27493a}
+.seat .op{display:flex;gap:4px}
+/* 席を移動した人（赤）。色だけに頼らず、「移動 ← 元の席」の文字も出す */
+.seat.moved{background:#5c1f1a;border:2px solid #ff5a4a}
+.seat.moved .nm{color:#ff9a8d;font-weight:700}
+.mvb{display:inline-block;color:#ffb3a8;font-size:.72em;font-weight:400;margin-left:8px;white-space:nowrap}
+.mvnote{border-left:4px solid #ff5a4a;padding:2px 10px;margin:0;color:#ffb3a8}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;padding:0 6px;color:var(--mute);font-size:1.1em;line-height:1}
+.grip:hover{color:var(--gold)}
+.seat.over{outline:3px dashed var(--gold);background:#27493a}
+.ghost{position:fixed;z-index:50;pointer-events:none;background:var(--gold);color:#1a1a10;padding:4px 14px;border-radius:999px;font-weight:700;transform:translate(-50%,-130%);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+#newTb{display:none;border:2px dashed var(--line);border-radius:14px;padding:18px;text-align:center;color:var(--mute)}
+#newTb.over{border-color:var(--gold);color:var(--gold)}
+body.dragging #newTb{display:block}
+body.show #newTb{display:none!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.ds,.keep{display:none}
+body.show .op{display:none!important}
+body.show .ds{display:block}body.show .keep{display:inline-block}
+body.show main{max-width:none}
+body.show .seat{font-size:clamp(17px,2.2vw,32px);padding:4px 10px}
+body.show .tb h3{font-size:clamp(20px,2.6vw,36px)}
+body.show .sum{font-size:clamp(20px,3vw,40px)}
+.ev{margin:0;padding-left:1.2em;font-size:15px}
+.banner{border:2px solid var(--gold);border-radius:12px;padding:10px 14px;font-size:20px;margin:0}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:16px;width:min(420px,92vw)}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+@media print{
+ body{background:#fff;color:#000}
+ .op,.ds,.keep,button{display:none!important}
+ .tb,.panel{background:#fff;border-color:#999}
+ .seat{background:none}.seat b{color:#000}
+ h2,.sum b{color:#000}
+ /* 背景色は印刷されないことが多いので、移動した人は色ではなく枠線と太字で示す */
+ .seat.moved{background:none;border:2px solid #000}
+ .seat.moved .nm,.mvb,.mvnote,.k,.tb h3 small{color:#000}
+}
+</style>
+<style>.pj-bc ol{display:flex;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--mute,var(--text-muted,#9fb8a9))}.pj-bc li{margin:0}.pj-bc li+li::before{content:"›";margin:0 8px}.pj-bc a{color:inherit;text-decoration:none}.pj-bc a:hover,.pj-bc a:focus-visible{color:var(--gold,#e0b659)}</style>
+</head>
+<body>
+<main>
+<div class="pj-bc op" role="navigation" aria-label="パンくずリスト"><ol><li><a href="../index.html">♠ poker.jp</a></li><li aria-current="page">トーナメント管理</li></ol></div>
+<div class="row" style="justify-content:space-between"><div><h1 class="op">トーナメント管理</h1><h1 class="ds" id="dName"></h1></div>
+ <div class="row"><button type="button" id="undo" class="op">元に戻す</button><button type="button" id="openView" class="op">表示用画面を別ウィンドウで開く</button><button type="button" id="view" class="pri op">表示用画面にする</button><button type="button" id="back" class="keep">運営用に戻る（Escキー）</button></div></div>
+<p class="k warn op" id="saveWarn" role="alert" hidden>このブラウザでは自動保存ができません（プライベートブラウズや、保存を禁止する設定など）。ページを閉じると内容が消えます。こまめに「大会の状態を保存（JSON）」を使ってください。</p>
+<p class="banner" id="banner" hidden></p>
+<p class="sum" id="summary" aria-live="polite"></p>
+<p class="k op" id="flash" role="status"></p>
+<div class="ds panel"><label>名前で席を探す<input type="search" id="q" autocomplete="off" placeholder="名前を入力"></label><div id="found" class="sum" aria-live="polite" style="font-size:inherit"></div></div>
+<p class="mvnote" id="mvNote" hidden>赤で表示されている人は、席を移動した人です（移動する前の席も書いてあります）。</p>
+<section class="tbs" id="tables" aria-label="テーブルの席"></section>
+<div id="newTb" class="op" role="note">ここに落とすと、新しいテーブルを作って移動します</div>
+<section class="panel op" aria-label="バランス調整"><h2>テーブルのバランス</h2>
+ <div class="row"><button type="button" id="bal">バランスを確認する</button><button type="button" id="clrMv">移動の表示（赤）を消す</button><span class="k">人数が少ないテーブルは解体し、空いている席へ移します。移す人はランダムです（ディーラーボタンの位置は考えません）。案を確認してから実行します。</span></div>
+ <div id="plan" aria-live="polite"></div></section>
+<section class="panel"><h2>お知らせ（直近）</h2><ul class="ev" id="events"></ul></section>
+<section class="panel"><h2>脱落した人（順位）</h2><div id="outs"></div></section>
+<section class="panel op" aria-label="参加者の登録"><h2>参加者の登録</h2>
+ <div class="row"><label>大会名（表示用画面に出ます）<input id="tname" maxlength="60"></label><label>1テーブルの席数（2〜10。開始前に決めます）<input id="seats" type="number" min="2" max="10" style="width:120px"></label></div>
+ <div class="row"><label>名前<input id="nm" maxlength="40"></label><label>備考（任意）<input id="nt" maxlength="60"></label><button type="button" id="addBtn" class="pri" style="align-self:end">登録</button></div>
+ <label>CSVを貼り付けて取り込む（1列目＝名前、2列目＝備考。1行に1人。見出し行は「名前,備考」）<textarea id="csvTa" placeholder="名前,備考&#10;山田 太郎,常連&#10;鈴木 花子,"></textarea></label>
+ <div class="row"><button type="button" id="csvGo">貼り付けた内容を取り込む</button><label style="flex-direction:row;align-items:center">CSVファイル：<input type="file" id="csvFile" accept=".csv,.txt,text/csv"></label></div>
+ <p class="k" id="msg" role="status"></p><p class="k" id="count"></p></section>
+<section class="panel op" aria-label="開始と保存"><h2>開始と保存</h2>
+ <div class="row"><button type="button" id="start" class="pri">席を決めて大会を開始</button></div>
+ <div class="row"><button type="button" id="expCsv">名簿をCSVで保存</button><button type="button" id="expJson">大会の状態を保存（JSON）</button><label style="flex-direction:row;align-items:center">読み込み：<input type="file" id="jsonFile" accept=".json,application/json"></label><button type="button" id="reset">すべて消す</button></div>
+ <p class="k">内容はこのブラウザに自動保存されます。別の端末に移すときは、JSONで保存してください。表示用画面を別ウィンドウで開くと、同じブラウザの中でなら、操作がそのウィンドウにも反映されます（操作は運営用の1か所だけで行ってください）。</p></section>
+<p class="k op">大会運営の補助ツールです。金銭の管理はしません。</p>
+<dialog id="askDlg"><p id="askMsg" style="margin:0 0 12px"></p><div class="row"><button type="button" id="askYes" class="pri">はい</button><button type="button" id="askNo">やめる</button></div></dialog>
+<dialog id="mvDlg"><h2 id="mvName"></h2><div class="row" style="margin:10px 0"><label>テーブル<select id="mvT"></select></label><label>席<select id="mvS"></select></label></div><div class="row"><button type="button" id="mvOk" class="pri">移動する</button><button type="button" id="mvNo">やめる</button></div></dialog>
+<noscript><p class="k">このツールには JavaScript が必要です。</p></noscript>
+<p class="k">&copy; 2026 poker.jp（MIT-0）</p>
+</main>
+
+<script>
+/**
+ * @file
+ * @brief トーナメント管理（tournament.html）（参加者の登録、席決め、脱落、追加参加、テーブルのバランス調整、表示用画面）
+ * @details
+ * ## 使い方
+ * 参加者を登録（1人ずつ、または CSV）→「席を決めて大会を開始」→ 進行中は、脱落、追加参加、
+ * バランス調整（案を確認してから実行）、手動の移動。
+ * 「表示用画面にする」で、操作ボタンを隠して席の表を大きく見せる（プレーヤーに見せる画面）。
+ * 「表示用画面を別ウィンドウで開く」と、別のウィンドウ（外部ディスプレイなど）に表示用画面を出せる。
+ *
+ * ## 構成
+ * - 「CORE」と「END」の目印コメントの間は、画面（DOM）に依存しない関数です。
+ *   `tests/tournament.test.js` が、この部分だけを取り出して単体テストします。
+ * - その下が画面処理です。
+ *
+ * ## 保存
+ * 状態は localStorage（キー pokerjp-tournament:v1）に自動保存し、JSON と CSV でも書き出せます。
+ * 同じブラウザの別ウィンドウには、storage イベントで変更を反映します。
+ * 保存できない環境では、画面に警告を出します。「元に戻す」は直近50回です。
+ * 読み込むデータは、型と範囲を `validate` で検査します（不正なデータは読み込みません）。
+ *
+ * ディーラーボタンの位置は管理しません（移動する人はランダム）。
+ * ブラウザ標準の confirm は、埋め込みやプレビューで表示されず自動的に「いいえ」になるため使いません（ask 関数）。
+ *
+ * @copyright 2026 poker.jp
+ * @par ライセンス
+ * MIT-0
+ */
+/*CORE*/
+/** @brief 保存のキー（localStorage）。 */
+const SAVE_KEY = 'pokerjp-tournament:v1';
+
+/** @brief 整数か。 */
+const isInt = Number.isInteger;
+
+/**
+ * @brief 新しい大会の状態を返す。
+ * @return `{v, name, seats, started, players, tables, nextId, nextTable, outSeq, log}`
+ *   - seats: 1テーブルの席数（最終テーブルで増やすことがある）
+ *   - players: 参加者 `{id, name, note, status, table, seat, out, mv}`。status は 'reg'（登録）/ 'seated'（着席）/ 'out'（脱落）/ 'champ'（優勝）
+ *   - tables: 存在するテーブル番号の一覧
+ *   - nextId / nextTable / outSeq: 次に使う参加者番号・テーブル番号、脱落の通し番号
+ *   - log: お知らせ `{kind, text}`
+ *   - base: 開始時の席数（開始後にだけある）
+ */
+function newState() {
+  return { v: 1, name: '', seats: 9, started: false, players: [], tables: [], nextId: 1, nextTable: 1, outSeq: 0, log: [] };
+}
+
+/** @brief 状態の複製を返す。 */
+function clone(s) { return JSON.parse(JSON.stringify(s)); }
+
+/** @brief 0以上 n 未満の整数を、乱数関数 rnd から得る。 */
+function RI(rnd, n) { return Math.floor(rnd() * n); }
+
+/** @brief 配列からランダムに1つ選ぶ。 */
+function pick(rnd, a) { return a[RI(rnd, a.length)]; }
+
+/**
+ * @brief 配列をランダムに並べ替えた新しい配列を返す（Fisher–Yates）。
+ * @param rnd 0以上1未満の乱数を返す関数
+ * @param a 配列
+ * @return 新しい配列
+ */
+function shuffle(rnd, a) {
+  a = a.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = RI(rnd, i + 1);
+    const t = a[i];
+    a[i] = a[j];
+    a[j] = t;
+  }
+  return a;
+}
+
+/** @brief 席に着いている人（着席中・優勝）か。 */
+function isAct(p) { return p.status === 'seated' || p.status === 'champ'; }
+
+/** @brief 席に着いている人の一覧。 */
+function active(s) { return s.players.filter(isAct); }
+
+/** @brief テーブル t に着いている人の一覧。 */
+function atTable(s, t) { return s.players.filter(function (p) { return isAct(p) && p.table === t; }); }
+
+/** @brief n人を、1テーブル seats 席で座らせるのに必要なテーブル数（切り上げ。最小1）。 */
+function needTables(n, seats) { return Math.max(1, Math.ceil(n / seats)); }
+
+/** @brief テーブル t の空席の番号の一覧。 */
+function emptySeats(s, t) {
+  const used = new Set(atTable(s, t).map(function (p) { return p.seat; }));
+  const out = [];
+  for (let i = 1; i <= s.seats; i++) if (!used.has(i)) out.push(i);
+  return out;
+}
+
+/**
+ * @brief お知らせを残す。直近200件だけ保持する。
+ * @param s 状態
+ * @param kind 種類（start/late/move/break/out/champ）
+ * @param text 文
+ */
+function log(s, kind, text) {
+  s.log.push({ kind: kind, text: text });
+  if (s.log.length > 200) s.log.shift();
+}
+
+/** @brief 人のいなくなったテーブルを取り除く。 */
+function tidy(s) {
+  s.tables = s.tables.filter(function (t) { return atTable(s, t).length > 0; });
+}
+
+/**
+ * @brief 脱落した人の順位。
+ * @details 優勝＝1、脱落者＝最終的な参加人数−脱落した順番+1（追加参加が増えると下がる）。席にいる人は null。
+ */
+function placeOf(s, p) {
+  return p.status === 'champ' ? 1 : p.status === 'out' ? s.players.length - p.out + 1 : null;
+}
+
+/**
+ * @brief 開始後に来た人を席に着かせる。
+ * @details 空席があるテーブルのうち人数が最も少ないテーブル（同数ならランダム）の空席へ。
+ * 空席がなければ新しいテーブルを作る。優勝が決まっていた場合は、優勝を取り消して続行する。
+ */
+function seatLate(s, p, rnd) {
+  s.players.forEach(function (q) { if (q.status === 'champ') q.status = 'seated'; });
+  const cand = s.tables.filter(function (t) { return emptySeats(s, t).length > 0; });
+  let t;
+  if (cand.length) {
+    const m = Math.min.apply(null, cand.map(function (x) { return atTable(s, x).length; }));
+    t = pick(rnd, cand.filter(function (x) { return atTable(s, x).length === m; }));
+  } else {
+    t = s.nextTable++;
+    s.tables.push(t);
+  }
+  p.status = 'seated';
+  p.table = t;
+  p.seat = pick(rnd, emptySeats(s, t));
+  log(s, 'late', '追加参加：' + p.name + ' さん → テーブル' + t + ' 席' + p.seat);
+}
+
+/**
+ * @brief 参加者を登録する。大会の開始後なら、そのまま席に着かせる（追加参加）。
+ * @param s 状態
+ * @param name 名前（前後の空白を除き、40文字まで。空なら登録しない）
+ * @param note 備考（60文字まで）
+ * @param rnd 乱数関数
+ * @return 登録した人、または null
+ */
+function addPlayer(s, name, note, rnd) {
+  name = String(name == null ? '' : name).trim().slice(0, 40);
+  if (!name) return null;
+  const p = {
+    id: s.nextId++, name: name, note: String(note == null ? '' : note).trim().slice(0, 60),
+    status: 'reg', table: null, seat: null, out: 0, mv: null
+  };
+  s.players.push(p);
+  if (s.started) seatLate(s, p, rnd);
+  return p;
+}
+
+/** @brief 開始前の登録を取り消す。開始後や、登録済みでない人は取り消せない。 */
+function removePlayer(s, id) {
+  const i = s.players.findIndex(function (p) { return p.id === id && p.status === 'reg'; });
+  if (s.started || i < 0) return false;
+  s.players.splice(i, 1);
+  return true;
+}
+
+/**
+ * @brief 席を決めて大会を開始する。
+ * @details 必要なテーブル数を計算し、全員をランダムに並べて順番に各テーブルへ配る（人数差は1以内）。
+ * 席の番号はテーブル内でランダム。
+ * @return 開始できたか（2人以上、未開始のとき）
+ */
+function startTournament(s, rnd) {
+  const reg = s.players.filter(function (p) { return p.status === 'reg'; });
+  if (s.started || reg.length < 2) return false;
+  const T = needTables(reg.length, s.seats);
+  s.tables = [];
+  for (let i = 1; i <= T; i++) s.tables.push(i);
+  s.nextTable = T + 1;
+  const order = shuffle(rnd, reg);
+  const pool = {};
+  s.tables.forEach(function (t) {
+    pool[t] = shuffle(rnd, Array.from({ length: s.seats }, function (_, i) { return i + 1; }));
+  });
+  order.forEach(function (p, i) {
+    const t = s.tables[i % T];
+    p.status = 'seated';
+    p.table = t;
+    p.seat = pool[t].pop();
+  });
+  s.started = true;
+  s.base = s.seats;
+  log(s, 'start', '大会を開始しました（' + reg.length + '人、' + T + 'テーブル）');
+  return true;
+}
+
+/**
+ * @brief 脱落にする。残りが1人になったらその人が優勝。
+ * @details 残り1人のとき（優勝が決まったあと）は脱落にできない。
+ * @return 脱落にできたか
+ */
+function eliminate(s, id) {
+  const p = s.players.find(function (x) { return x.id === id; });
+  if (!s.started || !p || !isAct(p) || active(s).length <= 1) return false;
+  p.out = ++s.outSeq;
+  p.status = 'out';
+  p.table = null;
+  p.seat = null;
+  p.mv = null;
+  const rest = active(s);
+  if (rest.length === 1) rest[0].status = 'champ';
+  tidy(s);
+  log(s, 'out', '脱落：' + p.name + ' さん（' + placeOf(s, p) + '位）');
+  if (rest.length === 1) log(s, 'champ', '優勝：' + rest[0].name + ' さん');
+  return true;
+}
+
+/**
+ * @brief バランス調整の案を作る（状態は変えない）。
+ * @details
+ * 0. テーブルが2つ以上あり、残りの人数がちょうど「席数＋1」で、まだ席を増やしていないときは
+ *    （増やすのは1回だけ）、最終テーブルへ統合する（最終の1テーブルは定員＋1まで許容）。
+ *    最も人数の多いテーブルを残し、ほかのテーブルを解体して移す。このとき extra=true で、
+ *    実行すると、そのテーブルの席数を1つ増やす。
+ * 1. 残りの人数で必要なテーブル数より多ければ、人数が最も少ないテーブル（同数なら番号の大きいほう）を解体し、
+ *    その人たちを、ほかのテーブルの空席（人数の少ないテーブル優先、席はランダム）へ移す。
+ * 2. 人数差が2以上なら、多いテーブルからランダムに選んだ人を、少ないテーブルの空席へ移し、差を1以内にする。
+ *
+ * 計算の途中で同じ人を2回動かすことがあるが、最後に1人1回の移動（元の席→最終の席）にまとめて返す。
+ * 途中の席は計算上の仮のもので、実際には使わないため。ディーラーボタンの位置は考えない。
+ * @param s 状態
+ * @param rnd 乱数関数
+ * @return `{moves, breaks, extra}`
+ *   - moves: `{id, name, fromTable, fromSeat, toTable, toSeat, brk}`（brk は解体するテーブルからの移動か）
+ *   - breaks: 解体するテーブル番号
+ *   - extra: 最終テーブルの席を1つ増やすか
+ */
+function planBalance(s, rnd) {
+  const S = s.seats;
+  const sim = {};
+  const nameOf = function (id) { return s.players.find(function (p) { return p.id === id; }).name; };
+  s.tables.forEach(function (t) {
+    sim[t] = atTable(s, t).map(function (p) { return { id: p.id, seat: p.seat }; });
+  });
+  const A = active(s).length;
+  const extra = s.tables.length >= 2 && A === S + 1 && S === (s.base || S);
+  const need = extra ? 1 : needTables(A, S);
+  const cap = extra ? S + 1 : S;
+  const raw = [];
+  const breaks = [];
+
+  // 計算上のテーブル to の空席
+  const free = function (t) {
+    const used = new Set(sim[t].map(function (x) { return x.seat; }));
+    const out = [];
+    for (let i = 1; i <= cap; i++) if (!used.has(i)) out.push(i);
+    return out;
+  };
+  // x をテーブル from から to の空席（ランダム）へ移す
+  const move = function (x, from, to, brk) {
+    const seat = pick(rnd, free(to));
+    raw.push({ id: x.id, name: nameOf(x.id), fromTable: from, fromSeat: x.seat, toTable: to, toSeat: seat, brk: brk });
+    sim[to].push({ id: x.id, seat: seat });
+  };
+
+  let ids = Object.keys(sim).map(Number);
+  if (extra) {
+    const keep = ids.slice().sort(function (a, b) { return sim[b].length - sim[a].length || a - b; })[0];
+    ids.filter(function (x) { return x !== keep; }).forEach(function (t) {
+      breaks.push(t);
+      shuffle(rnd, sim[t]).forEach(function (x) { move(x, t, keep, true); });
+      delete sim[t];
+    });
+    ids = [keep];
+  }
+  while (ids.length > need) {
+    const t = ids.slice().sort(function (a, b) { return sim[a].length - sim[b].length || b - a; })[0];
+    breaks.push(t);
+    const rest = ids.filter(function (x) { return x !== t; });
+    shuffle(rnd, sim[t]).forEach(function (x) {
+      const cand = rest.filter(function (r) { return free(r).length > 0; });
+      const m = Math.min.apply(null, cand.map(function (r) { return sim[r].length; }));
+      move(x, t, pick(rnd, cand.filter(function (r) { return sim[r].length === m; })), true);
+    });
+    delete sim[t];
+    ids = rest;
+  }
+  for (let g = 0; g < 2000; g++) {
+    const o = ids.slice().sort(function (a, b) { return sim[b].length - sim[a].length; });
+    const hi = o[0];
+    const lo = o[o.length - 1];
+    if (!ids.length || sim[hi].length - sim[lo].length <= 1) break;
+    const x = sim[hi].splice(RI(rnd, sim[hi].length), 1)[0];
+    move(x, hi, lo, false);
+  }
+
+  // 1人1回の移動にまとめる（最初の元の席 → 最後の席）。元の席に戻った人は除く
+  const merged = new Map();
+  raw.forEach(function (m) {
+    const o = merged.get(m.id);
+    if (!o) {
+      merged.set(m.id, Object.assign({}, m));
+    } else {
+      o.toTable = m.toTable;
+      o.toSeat = m.toSeat;
+    }
+  });
+  const moves = Array.from(merged.values()).filter(function (m) {
+    return !(m.fromTable === m.toTable && m.fromSeat === m.toSeat);
+  });
+  return { moves: moves, breaks: breaks, extra: extra };
+}
+
+/**
+ * @brief 案を実行する（人を移し、解体するテーブルを取り除く）。
+ * @details 移した人には、移る前の席を mv に記録する（表示用画面で赤く表示する）。
+ * 実行のたびに、前に記録した mv は消す。移す人がいない案は何もしない。
+ * @return 移した人数
+ */
+function applyPlan(s, plan) {
+  if (!plan.moves.length) return 0;
+  if (plan.extra) {
+    s.seats += 1;
+    log(s, 'break', '最終テーブルは、席を1つ増やして' + s.seats + '席にしました');
+  }
+  s.players.forEach(function (q) { q.mv = null; });
+  const seen = new Set();
+  plan.moves.forEach(function (m) {
+    const p = s.players.find(function (x) { return x.id === m.id; });
+    if (!seen.has(p.id)) {
+      p.mv = { t: m.fromTable, s: m.fromSeat };
+      seen.add(p.id);
+    }
+    p.table = m.toTable;
+    p.seat = m.toSeat;
+    log(s, 'move', m.name + ' さん：テーブル' + m.fromTable + ' 席' + m.fromSeat + ' → テーブル' + m.toTable + ' 席' + m.toSeat);
+  });
+  plan.breaks.forEach(function (t) { log(s, 'break', 'テーブル' + t + ' を解体しました'); });
+  tidy(s);
+  return plan.moves.length;
+}
+
+/**
+ * @brief 1人を手動で、好きな席へ移す。
+ * @details 移動先が空席なら移動する。ほかの人が座っている席なら、その人と席を入れ替える
+ * （2人とも「移動した人」として記録する）。t に 'new' を渡すと、新しいテーブルを作って移す（空席のみ）。
+ * 元の席と同じ、存在しないテーブル、範囲外の席は失敗。元の席へ戻すと、その人の移動の記録は消える。
+ * @param s 状態
+ * @param id 移す人の id
+ * @param t 移動先のテーブル番号、または 'new'
+ * @param seat 移動先の席
+ * @return 移動できたか
+ */
+function moveManual(s, id, t, seat) {
+  const p = s.players.find(function (x) { return x.id === id; });
+  if (!p || !isAct(p) || !(seat >= 1 && seat <= s.seats)) return false;
+  if (t === 'new') t = s.nextTable;
+  else if (!s.tables.includes(t)) return false;
+  const ft = p.table;
+  const fs = p.seat;
+  if (ft === t && fs === seat) return false;
+  const mark = function (q, fromT, fromS, toT, toS) {
+    const o = q.mv || { t: fromT, s: fromS };
+    q.mv = (o.t === toT && o.s === toS) ? null : o;
+  };
+  const other = s.tables.includes(t) ? atTable(s, t).find(function (q) { return q.seat === seat && q.id !== id; }) : null;
+  if (other) {
+    mark(other, t, seat, ft, fs);
+    mark(p, ft, fs, t, seat);
+    other.table = ft;
+    other.seat = fs;
+    p.table = t;
+    p.seat = seat;
+    log(s, 'move', p.name + ' さんと ' + other.name + ' さんの席を入れ替えました（テーブル' + ft + ' 席' + fs + ' ⇔ テーブル' + t + ' 席' + seat + '）');
+    return true;
+  }
+  if (!s.tables.includes(t)) {
+    s.tables.push(t);
+    s.nextTable = t + 1;
+  }
+  mark(p, ft, fs, t, seat);
+  p.table = t;
+  p.seat = seat;
+  tidy(s);
+  log(s, 'move', p.name + ' さん：テーブル' + ft + ' 席' + fs + ' → テーブル' + t + ' 席' + seat);
+  return true;
+}
+
+/** @brief 「移動した人」の赤い表示を、すべて消す。 @return 消した人数 */
+function clearMoved(s) {
+  let n = 0;
+  s.players.forEach(function (p) { if (p.mv) { p.mv = null; n++; } });
+  return n;
+}
+
+/**
+ * @brief 状態の矛盾・不正な値を調べる。
+ * @details 型（整数・文字列など）と範囲を厳密に確かめる。画面は、テーブル番号などを HTML に入れて描くので、
+ * 数値であるべき値が文字列になっているデータは読み込まない。
+ * @param s 状態（loadState が組み立てたもの）
+ * @return 問題の文の配列。空なら正常。
+ */
+function validate(s) {
+  const bad = [];
+  const ST = ['reg', 'seated', 'out', 'champ'];
+  if (!s || s.v !== 1 || !Array.isArray(s.players) || !Array.isArray(s.tables) || !Array.isArray(s.log)) return ['形式が違います'];
+  if (!isInt(s.seats) || s.seats < 2 || s.seats > 11) bad.push('席数');
+  if (typeof s.started !== 'boolean') bad.push('開始の状態');
+  if (typeof s.name !== 'string') bad.push('大会名');
+  ['nextId', 'nextTable', 'outSeq'].forEach(function (k) { if (!isInt(s[k]) || s[k] < 0) bad.push(k); });
+  if (s.started) {
+    const b = s.base === undefined ? s.seats : s.base;
+    if (!isInt(b) || !(s.seats === b || s.seats === b + 1)) bad.push('席数が開始時と合いません');
+  }
+  if (s.players.length > 1000) bad.push('人数が多すぎます');
+  if (isInt(s.outSeq) && s.outSeq > s.players.length) bad.push('脱落の番号');
+  s.tables.forEach(function (t) {
+    if (!isInt(t) || t < 1 || t >= s.nextTable) bad.push('テーブル番号');
+  });
+  if (new Set(s.tables).size !== s.tables.length) bad.push('テーブル番号の重複');
+  const ids = new Set();
+  const seen = new Set();
+  s.players.forEach(function (p) {
+    if (!p || typeof p !== 'object') { bad.push('参加者の形式'); return; }
+    if (typeof p.name !== 'string' || !p.name || p.name.length > 40 || typeof p.note !== 'string' ||
+        ST.indexOf(p.status) < 0 || !isInt(p.id) || p.id < 1 || p.id >= s.nextId || ids.has(p.id)) {
+      bad.push('参加者の形式');
+      return;
+    }
+    ids.add(p.id);
+    if (!isInt(p.out) || p.out < 0 || p.out > s.outSeq || (p.status === 'out' && p.out < 1)) bad.push(p.name + 'の脱落の番号');
+    if (p.mv != null && !(isInt(p.mv.t) && isInt(p.mv.s))) bad.push(p.name + 'の移動の記録');
+    if (isAct(p)) {
+      if (!s.started) bad.push('開始前に着席した人がいます');
+      if (!isInt(p.table) || !isInt(p.seat) || s.tables.indexOf(p.table) < 0 || p.seat < 1 || p.seat > s.seats) {
+        bad.push(p.name + 'の席が不正');
+      } else {
+        const k = p.table + '/' + p.seat;
+        if (seen.has(k)) bad.push('席の重複 ' + k);
+        seen.add(k);
+      }
+    } else if (p.table != null || p.seat != null) {
+      bad.push(p.name + 'に席が残っています');
+    }
+    if (p.status === 'reg' && s.started) bad.push('開始後に未着席の人がいます');
+  });
+  if (s.started) {
+    s.tables.forEach(function (t) { if (!atTable(s, t).length) bad.push('空のテーブル ' + t); });
+  }
+  const ch = s.players.filter(function (p) { return p && p.status === 'champ'; });
+  if (ch.length > 1 || (ch.length && active(s).length !== 1)) bad.push('優勝者の状態');
+  s.log.forEach(function (e) {
+    if (!e || typeof e.kind !== 'string' || typeof e.text !== 'string') bad.push('お知らせの形式');
+  });
+  return bad;
+}
+
+/**
+ * @brief 保存データの文字列から状態を作る。
+ * @details 知っている項目だけを取り出して組み立て（余計な項目は捨てる）、validate で検査する。
+ * 長すぎる文字列は切り詰める。
+ * @param text 保存データ（JSON）
+ * @return 状態、または形式が不正なら null
+ */
+function loadState(text) {
+  let d;
+  try { d = JSON.parse(text); } catch (e) { return null; }
+  if (!d || typeof d !== 'object' || d.v !== 1 || !Array.isArray(d.players) || !Array.isArray(d.tables)) return null;
+  const s = newState();
+  s.name = typeof d.name === 'string' ? d.name.slice(0, 60) : '';
+  s.seats = d.seats;
+  s.started = d.started === true;
+  s.tables = d.tables.slice();
+  s.nextId = d.nextId;
+  s.nextTable = d.nextTable;
+  s.outSeq = d.outSeq;
+  if (d.base !== undefined && s.started) s.base = d.base;
+  s.players = d.players.slice(0, 1001).map(function (p) {
+    if (!p || typeof p !== 'object') return null;
+    return {
+      id: p.id,
+      name: typeof p.name === 'string' ? p.name.slice(0, 40) : p.name,
+      note: typeof p.note === 'string' ? p.note.slice(0, 60) : (p.note == null ? '' : p.note),
+      status: p.status,
+      table: p.table == null ? null : p.table,
+      seat: p.seat == null ? null : p.seat,
+      out: p.out == null ? 0 : p.out,
+      mv: p.mv && isInt(p.mv.t) && isInt(p.mv.s) ? { t: p.mv.t, s: p.mv.s } : null
+    };
+  });
+  s.log = Array.isArray(d.log)
+    ? d.log.slice(-200).map(function (e) {
+      return e && typeof e === 'object' && typeof e.kind === 'string' && typeof e.text === 'string'
+        ? { kind: e.kind.slice(0, 10), text: e.text.slice(0, 300) } : null;
+    }).filter(Boolean)
+    : [];
+  return validate(s).length ? null : s;
+}
+
+/**
+ * @brief CSV（またはタブ区切り）の文字列を、行と列の配列にする。
+ * @details 引用符（"）、引用符の中の改行・カンマ、"" のエスケープ、先頭の BOM、CRLF に対応する。
+ */
+function parseCSV(text) {
+  text = String(text).replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"') {
+        if (text[i + 1] === '"') { cur += '"'; i++; } else q = false;
+      } else cur += c;
+    } else if (c === '"') q = true;
+    else if (c === ',' || c === '\t') { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(cur);
+      rows.push(row);
+      row = [];
+      cur = '';
+    } else cur += c;
+  }
+  if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
+  return rows;
+}
+
+/**
+ * @brief CSV の文字列から、登録する人の一覧を作る。
+ * @details 見出し行（名前・氏名・name など）があれば、その列を使う（なければ1列目＝名前、2列目＝備考）。
+ * 空の名前の行は数えて飛ばす。CSV に書き出すときに付けた先頭の ' （数式対策）は外す。
+ * @return `{list:{name:string,note:string}[], skipped:number, header:boolean}`
+ */
+function importRows(text) {
+  const rows = parseCSV(text).filter(function (r) { return r.some(function (x) { return x.trim() !== ''; }); });
+  const NAME = /^(名前|氏名|name|player)$/i;
+  let header = false;
+  let ni = 0;
+  let oi = 1;
+  if (rows.length && NAME.test(rows[0].map(function (x) { return x.trim(); }).find(function (x) { return NAME.test(x); }) || '')) {
+    header = true;
+    const h = rows.shift().map(function (x) { return x.trim().toLowerCase(); });
+    ni = Math.max(0, h.findIndex(function (x) { return /^(名前|氏名|name|player)$/.test(x); }));
+    const o = h.findIndex(function (x) { return /^(備考|メモ|note|memo)$/.test(x); });
+    oi = o >= 0 ? o : (ni === 0 ? 1 : 0);
+  }
+  const un = function (v) { return String(v || '').trim().replace(/^'(?=[=+\-@])/, ''); };
+  const list = [];
+  let skipped = 0;
+  rows.forEach(function (r) {
+    const name = un(r[ni]);
+    if (!name) { skipped++; return; }
+    list.push({ name: name, note: oi === ni ? '' : un(r[oi]) });
+  });
+  return { list: list, skipped: skipped, header: header };
+}
+
+/**
+ * @brief CSV の1つのセルの書き方。
+ * @details 式として実行されないよう、= + - @ で始まる文字の先頭に ' を付け、必要なら引用符で囲む。
+ */
+function csvCell(v) {
+  let t = String(v == null ? '' : v);
+  if (/^[=+\-@]/.test(t)) t = "'" + t;
+  return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t;
+}
+
+/**
+ * @brief 全員の一覧を CSV の文字列にする。
+ * @details 名前、備考、状態、テーブル、席、順位。先頭に BOM、改行は CRLF。
+ */
+function toCSV(s) {
+  const lab = { reg: '登録済み', seated: '着席中', out: '脱落', champ: '優勝' };
+  const rows = [['名前', '備考', '状態', 'テーブル', '席', '順位']];
+  s.players.forEach(function (p) {
+    const pl = placeOf(s, p);
+    rows.push([p.name, p.note, lab[p.status], p.table == null ? '' : p.table, p.seat == null ? '' : p.seat, pl == null ? '' : pl]);
+  });
+  return '\uFEFF' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n') + '\r\n';
+}
+/*END*/
+
+/*
+ * ここから下は DOM に依存する画面処理。
+ * 状態 S を変える操作は、すべて act() を通す（元に戻すための記録、保存、再描画をまとめて行う）。
+ */
+
+/** @brief 要素を id で取る。 */
+function $(id) { return document.getElementById(id); }
+
+/**
+ * @brief 保存先の localStorage。使えない環境（プライベートブラウズなど）では null。
+ */
+const storage = (function () {
+  try {
+    const k = '__pokerjp_t';
+    window.localStorage.setItem(k, '1');
+    window.localStorage.removeItem(k);
+    return window.localStorage;
+  } catch (e) {
+    return null;
+  }
+})();
+
+/** @brief 大会の状態。 */
+let S = (storage && loadState(storage.getItem(SAVE_KEY) || '')) || newState();
+/** @brief 元に戻すための、操作前の状態（JSON）。最大50件。 */
+let hist = [];
+/** @brief 確認中のバランス調整の案。なければ null。 */
+let pending = null;
+/** @brief 手動移動の対象の人の id。 */
+let mvId = null;
+/** @brief 名前の検索語。 */
+let q = '';
+
+/**
+ * @brief HTML に入れる文字列をエスケープする。
+ * @param t 文字列
+ * @return 安全な文字列
+ */
+function esc(t) {
+  return String(t).replace(/[&<>"']/g, function (c) {
+    return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+  });
+}
+
+/** @brief 保存できないときの警告を出す。 */
+function showSaveWarn() { $('saveWarn').hidden = false; }
+
+/** @brief 状態を保存する。失敗したら警告を出す。 */
+function save() {
+  if (!storage) { showSaveWarn(); return; }
+  try {
+    storage.setItem(SAVE_KEY, JSON.stringify(S));
+    $('saveWarn').hidden = true;
+  } catch (e) {
+    showSaveWarn();
+  }
+}
+
+/**
+ * @brief 登録欄の近くにメッセージを出す。
+ * @param t 文
+ * @param warn true なら注意の色にする
+ */
+function say(t, warn) {
+  $('msg').className = 'k' + (warn ? ' warn' : '');
+  $('msg').textContent = t || '';
+}
+
+/**
+ * @brief 操作の結果を、表の近くに出す（表示用画面では隠れる）。
+ * @param t 文
+ * @param warn true なら注意の色にする
+ */
+function flash(t, warn) {
+  $('flash').className = 'k op' + (warn ? ' warn' : '');
+  $('flash').textContent = t || '';
+}
+
+/** @brief 「はい」を押したときに実行する関数。 */
+let askYes = null;
+
+/**
+ * @brief 画面内の確認ダイアログを出す。
+ * @details ブラウザの confirm() は、プレビューなどの制限された環境で表示されず、
+ * 自動的に「いいえ」になって何も起きないため、使わない。
+ * @param text 確認の文
+ * @param yes 「はい」を押したときに実行する関数
+ */
+function ask(text, yes) {
+  askYes = yes;
+  $('askMsg').textContent = text;
+  $('askDlg').showModal();
+}
+
+/**
+ * @brief 状態を変える操作の共通処理。
+ * @details 元に戻すために直前の状態を残し、fn が false を返したら（何も変わらなかったら）取り消す。
+ * 成功したら保存して描き直す。
+ * @param fn 状態 S を変える関数。変えたら true を返す。
+ * @return 成功したか
+ */
+function act(fn) {
+  hist.push(JSON.stringify(S));
+  if (hist.length > 50) hist.shift();
+  pending = null;
+  const ok = fn();
+  if (!ok) { hist.pop(); render(); return false; }
+  save();
+  render();
+  return true;
+}
+
+/**
+ * @brief 直前の操作を取り消す。大会名は、いまの入力を残す（名前の入力は元に戻す対象にしない）。
+ */
+function undo() {
+  if (!hist.length) return;
+  const name = S.name;
+  S = JSON.parse(hist.pop());
+  S.name = name;
+  pending = null;
+  save();
+  render();
+  flash('1つ前の状態に戻しました。');
+}
+
+/**
+ * @brief 画面全体を、状態 S から描き直す。
+ * @details 名前はすべて esc() を通し、テーブル番号・席・人数は整数だけを入れる（validate で保証）。
+ */
+function render() {
+  const act_ = active(S);
+  const nT = S.tables.length;
+  const reg = S.players.filter(function (p) { return p.status === 'reg'; });
+  const champ = S.players.find(function (p) { return p.status === 'champ'; });
+  document.title = (S.name ? S.name + ' | ' : '') + 'トーナメント管理 | poker.jp';
+  if ($('tname').value !== S.name) $('tname').value = S.name;
+  $('seats').value = S.seats;
+  $('seats').disabled = S.started;
+  $('dName').textContent = S.name || 'トーナメント';
+  $('summary').innerHTML = S.started
+    ? '残り <b>' + act_.length + '</b>人 ／ <b>' + nT + '</b>テーブル　<span class="k">（参加 ' + S.players.length + '人、脱落 ' + S.players.filter(function (p) { return p.status === 'out'; }).length + '人）</span>'
+    : '参加登録 <b>' + reg.length + '</b>人　<span class="k">（開始すると、' + (reg.length >= 2 ? needTables(reg.length, S.seats) + 'テーブルに席を決めます' : '2人以上で開始できます') + '）</span>';
+  $('banner').hidden = !champ;
+  if (champ) $('banner').textContent = '優勝：' + champ.name + ' さん';
+  $('start').disabled = S.started || reg.length < 2;
+  $('start').style.display = S.started ? 'none' : '';
+  $('bal').disabled = !S.started;
+  const nMv = S.players.filter(function (p) { return p.mv && isAct(p); }).length;
+  $('clrMv').disabled = !nMv;
+  $('mvNote').hidden = !nMv;
+  $('undo').disabled = !hist.length;
+  $('addBtn').textContent = S.started ? '追加参加として登録（席に着かせる）' : '登録';
+
+  // テーブル
+  const hit = function (p) { return q && p.name.toLowerCase().indexOf(q.toLowerCase()) >= 0; };
+  if (!S.started) {
+    $('tables').innerHTML = '<div class="panel" style="grid-column:1/-1"><h3>参加登録（' + reg.length + '人）</h3><div class="chips">' +
+      (reg.map(function (p) {
+        return '<span class="chip' + (hit(p) ? ' seat hit' : '') + '">' + esc(p.name) + (p.note ? ' <small class="k">' + esc(p.note) + '</small>' : '') +
+          ' <button class="sm op" data-rm="' + Number(p.id) + '" aria-label="' + esc(p.name) + 'を削除">×</button></span>';
+      }).join('') || '<span class="k">まだ登録がありません。</span>') + '</div></div>';
+  } else {
+    $('tables').innerHTML = S.tables.slice().sort(function (a, b) { return a - b; }).map(function (t) {
+      t = Number(t);
+      const ps = atTable(S, t);
+      const by = {};
+      ps.forEach(function (p) { by[p.seat] = p; });
+      let li = '';
+      for (let i = 1; i <= S.seats; i++) {
+        const p = by[i];
+        li += p
+          ? '<li class="seat' + (hit(p) ? ' hit' : '') + (p.mv ? ' moved' : '') + '" data-t="' + t + '" data-s="' + i + '"><span class="grip op" data-grip="' + Number(p.id) + '" title="ドラッグして移動（空席なら移動、人のいる席なら入れ替え）" aria-hidden="true">⠿</span><b>' + i + '</b><span class="nm">' + esc(p.name) +
+            (p.mv ? '<small class="mvb">移動 ← テーブル' + Number(p.mv.t) + ' 席' + Number(p.mv.s) + '</small>' : '') +
+            '</span><span class="op"><button class="sm" data-out="' + Number(p.id) + '">脱落</button><button class="sm" data-mv="' + Number(p.id) + '">移動</button></span></li>'
+          : '<li class="seat empty" data-t="' + t + '" data-s="' + i + '"><b>' + i + '</b><span class="nm">空席</span></li>';
+      }
+      return '<section class="tb" data-t="' + t + '" aria-label="テーブル' + t + '"><h3>テーブル' + t + '<small>' + ps.length + ' / ' + S.seats + '人</small></h3><ul class="seats">' + li + '</ul></section>';
+    }).join('');
+  }
+
+  // 名前の検索結果
+  const found = q
+    ? S.players.filter(hit).slice(0, 6).map(function (p) {
+      return esc(p.name) + '：' + (isAct(p) ? 'テーブル' + p.table + ' 席' + p.seat : p.status === 'out' ? '脱落（' + placeOf(S, p) + '位）' : '登録済み');
+    })
+    : [];
+  $('found').innerHTML = q ? (found.length ? found.join('<br>') : '見つかりません') : '';
+
+  // バランス案
+  $('plan').innerHTML = pending
+    ? (pending.moves.length
+      ? '<p class="k">次の移動を行います（解体するテーブル：' + (pending.breaks.length ? pending.breaks.map(function (t) { return 'テーブル' + Number(t); }).join('、') : 'なし') + '）' +
+        (pending.extra ? '　<b class="warn">最終テーブルは、席を1つ増やして' + (S.seats + 1) + '席にします（定員＋1まで許容）。</b>' : '') +
+        '</p><ul class="ev">' + pending.moves.map(function (m) {
+          return '<li>' + esc(m.name) + ' さん：テーブル' + Number(m.fromTable) + ' 席' + Number(m.fromSeat) + ' → テーブル' + Number(m.toTable) + ' 席' + Number(m.toSeat) + (m.brk ? '（解体）' : '') + '</li>';
+        }).join('') + '</ul><div class="row"><button class="pri" data-apply="1">この内容で実行</button><button data-cancel="1">やめる</button></div>'
+      : '<p class="k">バランスは取れています（移動は不要です）。</p>')
+    : '';
+
+  // 脱落者
+  const outs = S.players.filter(function (p) { return p.status === 'out' || p.status === 'champ'; })
+    .sort(function (a, b) { return placeOf(S, a) - placeOf(S, b); });
+  $('outs').innerHTML = outs.length
+    ? '<ol class="ev" style="list-style:none;padding:0">' + outs.map(function (p) {
+      return '<li>' + placeOf(S, p) + '位　' + esc(p.name) + (p.status === 'champ' ? '（優勝）' : '') + '</li>';
+    }).join('') + '</ol>'
+    : '<span class="k">まだ脱落した人はいません。</span>';
+
+  // 直近のお知らせ
+  $('events').innerHTML = S.log.slice(-6).reverse().map(function (e) { return '<li>' + esc(e.text) + '</li>'; }).join('') ||
+    '<li class="k">お知らせはまだありません。</li>';
+  $('count').textContent = S.players.length ? '登録した人：' + S.players.length + '人' : '';
+}
+
+/**
+ * @brief 登録する（1人または複数）。重複した名前があれば知らせる（登録はする）。
+ * @param list `{name, note}` の配列
+ * @return `{n:登録した人数, dup:同じ名前があった件数}`
+ */
+function addMany(list) {
+  let n = 0;
+  let dup = 0;
+  const names = new Set(S.players.map(function (p) { return p.name.toLowerCase(); }));
+  act(function () {
+    list.forEach(function (x) {
+      if (names.has(x.name.toLowerCase())) dup++;
+      names.add(x.name.toLowerCase());
+      if (addPlayer(S, x.name, x.note, Math.random)) n++;
+    });
+    return n > 0;
+  });
+  return { n: n, dup: dup };
+}
+
+/**
+ * @brief ファイルのバイト列を文字列にする。UTF-8、だめなら Shift_JIS（Excel の CSV）。
+ */
+function decode(buf) {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(buf);
+  } catch (e) {
+    try { return new TextDecoder('shift_jis').decode(buf); } catch (e2) { return new TextDecoder('utf-8').decode(buf); }
+  }
+}
+
+/** @brief 文字列をファイルとして保存する。 */
+function download(name, text, type) {
+  const b = new Blob([text], { type: type });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = name;
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+}
+
+/**
+ * @brief CSV を取り込む。大会の開始後に2人以上を取り込むときは、全員がすぐ席に着くので確認する。
+ * @param text CSV の文字列
+ */
+function importCsv(text) {
+  const r = importRows(text);
+  if (!r.list.length) { say('取り込める行がありませんでした。', true); return; }
+  const run = function () {
+    const res = addMany(r.list);
+    say(res.n + '人を登録しました' + (r.header ? '（見出し行あり）' : '') + (r.skipped ? '。名前のない' + r.skipped + '行は飛ばしました' : '') +
+      (res.dup ? '。同じ名前が' + res.dup + '件あります（そのまま登録しました）' : '') + '。', !!(r.skipped || res.dup));
+    if (res.n) $('csvTa').value = '';
+  };
+  if (S.started && r.list.length >= 2) {
+    ask('大会は開始済みです。' + r.list.length + '人を追加参加として、いま席に着かせますか？（間違えたときは「元に戻す」）', run);
+  } else {
+    run();
+  }
+}
+
+/**
+ * @brief 手動移動のダイアログを開く。
+ * @param id 移す人の id
+ */
+function openMove(id) {
+  const p = S.players.find(function (x) { return x.id === id; });
+  if (!p) return;
+  mvId = id;
+  $('mvName').textContent = p.name + ' さんの移動先（空席へ移動、または席の入れ替え）';
+  $('mvT').innerHTML = S.tables.slice().sort(function (a, b) { return a - b; }).map(function (t) {
+    return '<option value="' + Number(t) + '">テーブル' + Number(t) + '（' + atTable(S, t).length + '/' + S.seats + '人）</option>';
+  }).join('') + '<option value="new">新しいテーブル</option>';
+  $('mvT').value = String(p.table);
+  fillSeats();
+  $('mvDlg').showModal();
+}
+
+/** @brief 手動移動のダイアログの「席」の選択肢を、選んだテーブルに合わせて作る。 */
+function fillSeats() {
+  const v = $('mvT').value;
+  const t = v === 'new' ? 'new' : +v;
+  const by = {};
+  if (t !== 'new') atTable(S, t).forEach(function (x) { by[x.seat] = x; });
+  let o = '';
+  let def = '';
+  for (let i = 1; i <= S.seats; i++) {
+    const x = by[i];
+    if (x && x.id === mvId) continue;
+    if (!x && !def) def = String(i);
+    o += '<option value="' + i + '">席' + i + (x ? '（' + esc(x.name) + ' さんと入れ替え）' : '（空席）') + '</option>';
+  }
+  $('mvS').innerHTML = o;
+  if (def) $('mvS').value = def;
+}
+
+/** ボタンの操作は、まとめてここで受ける（描き直しで要素が入れ替わるため）。 */
+document.addEventListener('click', function (e) {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const d = b.dataset;
+  if (d.out) {
+    const id = +d.out;
+    if (act(function () { return eliminate(S, id); })) {
+      const p = S.players.find(function (x) { return x.id === id; });
+      flash(p.name + ' さんを脱落にしました（' + placeOf(S, p) + '位）。間違えたときは「元に戻す」を押してください。');
+    }
+    return;
+  }
+  if (d.mv) { openMove(+d.mv); return; }
+  if (d.rm) { act(function () { return removePlayer(S, +d.rm); }); return; }
+  if (d.apply && pending) {
+    const pl = pending;
+    if (act(function () { return applyPlan(S, pl) > 0; })) {
+      flash('バランスを調整しました。' + (pl.extra ? '最終テーブルは、席を1つ増やして' + S.seats + '席にしました。' : '') +
+        '移動した人は赤で表示されます。移動が終わったら「移動の表示（赤）を消す」を押してください（間違えたときは「元に戻す」）。');
+    }
+    return;
+  }
+  if (d.cancel) { pending = null; render(); return; }
+  switch (b.id) {
+    case 'addBtn': {
+      const n = $('nm').value;
+      if (!n.trim()) { say('名前を入力してください。', true); return; }
+      const r = addMany([{ name: n, note: $('nt').value }]);
+      if (r.n) {
+        $('nm').value = '';
+        $('nt').value = '';
+        say((r.dup ? '同じ名前の人がいます（登録しました）' : '登録しました') + '。', !!r.dup);
+        $('nm').focus();
+      }
+      return;
+    }
+    case 'csvGo': importCsv($('csvTa').value); return;
+    case 'start':
+      if (act(function () { return startTournament(S, Math.random); })) flash('席を決めて、大会を開始しました。');
+      return;
+    case 'bal': pending = planBalance(S, Math.random); render(); return;
+    case 'clrMv':
+      if (act(function () { return clearMoved(S) > 0; })) flash('移動の表示を消しました。');
+      return;
+    case 'undo': undo(); return;
+    case 'view': document.body.classList.add('show'); return;
+    case 'openView':
+      window.open(location.pathname + '?view=1', 'pokerjp-tournament-view', 'width=1280,height=720');
+      return;
+    case 'back': document.body.classList.remove('show'); return;
+    case 'expCsv': download('players.csv', toCSV(S), 'text/csv;charset=utf-8'); return;
+    case 'expJson': download('tournament.json', JSON.stringify(S, null, 1), 'application/json'); return;
+    case 'reset':
+      ask('登録も席も、すべて消しますか？（元に戻すこともできなくなります）', function () {
+        S = newState();
+        hist = [];
+        pending = null;
+        save();
+        render();
+        flash('すべて消しました。');
+      });
+      return;
+    case 'askYes': {
+      $('askDlg').close();
+      const f = askYes;
+      askYes = null;
+      if (f) f();
+      return;
+    }
+    case 'askNo': askYes = null; $('askDlg').close(); return;
+    case 'mvOk': {
+      const v = $('mvT').value;
+      const t = v === 'new' ? 'new' : +v;
+      const seat = +$('mvS').value;
+      const swap = t !== 'new' && atTable(S, t).some(function (x) { return x.seat === seat && x.id !== mvId; });
+      $('mvDlg').close();
+      if (act(function () { return moveManual(S, mvId, t, seat); })) {
+        flash((swap ? '席を入れ替えました。' : '移動しました。') + '移動した人は赤で表示されます。');
+      } else {
+        flash('その席には移動できません。', true);
+      }
+      return;
+    }
+    case 'mvNo': $('mvDlg').close(); return;
+  }
+});
+$('tname').addEventListener('input', function (e) { S.name = e.target.value.slice(0, 60); save(); render(); });
+$('seats').addEventListener('change', function (e) {
+  if (S.started) return;
+  S.seats = Math.min(10, Math.max(2, Math.floor(+e.target.value) || 9));
+  save();
+  render();
+});
+$('q').addEventListener('input', function (e) { q = e.target.value.trim(); render(); });
+$('mvT').addEventListener('change', fillSeats);
+$('csvFile').addEventListener('change', function (e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () { importCsv(decode(r.result)); };
+  r.readAsArrayBuffer(f);
+});
+$('jsonFile').addEventListener('change', function (e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = function () {
+    const s = loadState(r.result);
+    if (!s) { flash('読み込めないファイルです。', true); return; }
+    ask('今の内容を、読み込んだ内容に置き換えますか？', function () {
+      hist.push(JSON.stringify(S));
+      S = s;
+      pending = null;
+      save();
+      render();
+      flash('読み込みました。');
+    });
+  };
+  r.readAsText(f);
+});
+
+/**
+ * 同じブラウザの別ウィンドウで保存された変更を、この画面にも反映する（表示用画面を別ウィンドウで開いたとき用）。
+ * 不正なデータは無視する。
+ */
+window.addEventListener('storage', function (e) {
+  if (e.key !== SAVE_KEY || e.newValue == null) return;
+  const s = loadState(e.newValue);
+  if (!s) return;
+  S = s;
+  pending = null;
+  render();
+});
+
+/**
+ * @brief ドラッグで席を移す（ポインターイベントなので、マウス・タッチ・ペンのどれでも使える）。
+ * @details 各席の取っ手（.grip）をつかんで動かし、離した場所で決まる。
+ * - 空席なら移動、人のいる席ならその人と入れ替え。
+ * - テーブルの空いた場所なら、そのテーブルの空席（先頭）へ。
+ * - 「新しいテーブル」の枠なら、新しいテーブルを作って移す。
+ * - 5px以上動かすまではドラッグとして扱わない（誤操作を防ぐ）。
+ * - 画面の上端・下端に近づくと、自動でスクロールする。
+ */
+let drag = null;
+
+/**
+ * @brief 画面の座標にあるドロップ先を調べる。
+ * @param x 画面のX
+ * @param y 画面のY
+ * @return `{t, s, el}`（テーブル、席、強調する要素）または null
+ */
+function dropTarget(x, y) {
+  const el = document.elementFromPoint(x, y);
+  if (!el) return null;
+  const seat = el.closest('.seat[data-t]');
+  if (seat) return { t: +seat.dataset.t, s: +seat.dataset.s, el: seat };
+  const nt = el.closest('#newTb');
+  if (nt) return { t: 'new', s: 1, el: nt };
+  const tb = el.closest('.tb[data-t]');
+  if (tb) {
+    const t = +tb.dataset.t;
+    const f = emptySeats(S, t);
+    return f.length ? { t: t, s: f[0], el: tb } : null;
+  }
+  return null;
+}
+
+/** @brief ドラッグの途中状態（ゴースト、強調、自動スクロール）を片づける。 */
+function endDrag() {
+  if (drag) {
+    if (drag.ghost) drag.ghost.remove();
+    if (drag.timer) clearInterval(drag.timer);
+  }
+  document.body.classList.remove('dragging');
+  document.querySelectorAll('.over').forEach(function (e) { e.classList.remove('over'); });
+  drag = null;
+}
+
+/** @brief ドラッグ中に、画面の端へ近づいたらスクロールする（16msごと）。 */
+function autoScroll() {
+  if (!drag || !drag.on) return;
+  const m = 64;
+  const y = drag.cy;
+  if (y < m) window.scrollBy(0, -Math.ceil((m - y) / 4));
+  else if (y > window.innerHeight - m) window.scrollBy(0, Math.ceil((y - (window.innerHeight - m)) / 4));
+}
+
+document.addEventListener('pointerdown', function (e) {
+  const g = e.target.closest && e.target.closest('[data-grip]');
+  if (!g || document.body.classList.contains('show') || e.button > 0) return;
+  drag = { id: +g.dataset.grip, x: e.clientX, y: e.clientY, cy: e.clientY, on: false, ghost: null, timer: 0 };
+  e.preventDefault();
+});
+document.addEventListener('pointermove', function (e) {
+  if (!drag) return;
+  drag.cy = e.clientY;
+  if (!drag.on) {
+    if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 5) return;
+    drag.on = true;
+    const p = S.players.find(function (x) { return x.id === drag.id; });
+    if (!p) { endDrag(); return; }
+    drag.ghost = document.createElement('div');
+    drag.ghost.className = 'ghost';
+    drag.ghost.textContent = p.name;
+    document.body.appendChild(drag.ghost);
+    document.body.classList.add('dragging');
+    drag.timer = setInterval(autoScroll, 16);
+  }
+  drag.ghost.style.left = e.clientX + 'px';
+  drag.ghost.style.top = e.clientY + 'px';
+  document.querySelectorAll('.over').forEach(function (x) { x.classList.remove('over'); });
+  const tg = dropTarget(e.clientX, e.clientY);
+  if (tg) tg.el.classList.add('over');
+});
+document.addEventListener('pointerup', function (e) {
+  if (!drag) return;
+  const d = drag;
+  if (!d.on) { endDrag(); return; }
+  const tg = dropTarget(e.clientX, e.clientY);
+  endDrag();
+  if (!tg) return;
+  const swap = tg.t !== 'new' && atTable(S, tg.t).some(function (x) { return x.seat === tg.s && x.id !== d.id; });
+  if (act(function () { return moveManual(S, d.id, tg.t, tg.s); })) {
+    flash((swap ? '席を入れ替えました。' : '移動しました。') + '移動した人は赤で表示されます。');
+  } else {
+    flash('そこには移動できません。', true);
+  }
+});
+document.addEventListener('pointercancel', function () { endDrag(); });
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && drag) { endDrag(); return; }
+  if (e.key === 'Escape' && document.body.classList.contains('show')) document.body.classList.remove('show');
+});
+
+// 起動：?view=1 なら、表示用画面で開く
+if (/[?&]view=1(&|$)/.test(location.search)) document.body.classList.add('show');
+if (!storage) showSaveWarn();
+render();
+</script>
+</body>
+</html>

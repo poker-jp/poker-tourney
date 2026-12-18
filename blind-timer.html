@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Copyright (c) 2026 poker.jp -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<title>ブラインドタイマー | poker.jp</title>
+<meta name="description" content="ポーカーのトーナメントやホームゲームで使える、無料のブラインドタイマーです。レベル時間とブレイクを設定できます。">
+<link rel="canonical" href="https://poker.jp/tourney/blind-timer.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="poker.jp">
+<meta property="og:title" content="ブラインドタイマー | poker.jp">
+<meta property="og:description" content="ポーカーのトーナメントやホームゲームで使える、無料のブラインドタイマーです。レベル時間とブレイクを設定できます。">
+<meta property="og:url" content="https://poker.jp/tourney/blind-timer.html">
+<meta property="og:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ブラインドタイマー | poker.jp">
+<meta name="twitter:description" content="ポーカーのトーナメントやホームゲームで使える、無料のブラインドタイマーです。レベル時間とブレイクを設定できます。">
+<meta name="twitter:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:image:alt" content="poker.jp ♠ 日本語ポーカー情報サイト">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "poker.jp", "item": "https://poker.jp/"}, {"@type": "ListItem", "position": 2, "name": "ブラインドタイマー", "item": "https://poker.jp/tourney/blind-timer.html"}]}</script>
+<style>a:where(:link,:visited){color:var(--gold,#e0b659)}
+:root{--bg:#0f3b2e;--panel:#0a2a20;--ink:#f4efdf;--mute:#9fb8a9;--gold:#e0b659;--warn:#ff8a5c;--line:#2c5a49}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;transition:background .3s}
+body.brk{--bg:#1d2b3a;--panel:#142030;--line:#3a4f66}
+#app{height:100dvh;display:flex;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px max(14px,env(safe-area-inset-bottom))}
+#top{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+#top .acts{display:flex;gap:8px}
+#main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;text-align:center}
+#lvl{font-size:clamp(18px,4vmin,32px);color:var(--gold);font-weight:700}
+#bl{font-size:clamp(34px,11vmin,110px);font-weight:700;line-height:1.1;margin:.1em 0}
+#an{font-size:clamp(14px,3.5vmin,28px);color:var(--mute);min-height:1.3em}
+#tm{all:unset;cursor:pointer;font-size:min(27vw,40vh);font-weight:700;line-height:1;font-variant-numeric:tabular-nums;margin:.05em 0;white-space:nowrap}
+#tm:focus-visible{outline:3px solid var(--gold);outline-offset:6px}
+#tm i{font-style:normal;display:inline-block;width:.6em;text-align:center;pointer-events:none}
+#tm i.c{width:.3em}
+#tm.low{color:var(--warn)}
+#nx{font-size:clamp(14px,3.6vmin,28px);color:var(--mute)}
+#ctl{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-top:10px}
+button,select,input,textarea{font:inherit}
+.b{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px 8px;font-size:clamp(15px,3.2vmin,24px);cursor:pointer}
+.b:hover:not(:disabled){border-color:var(--gold)}
+.b:disabled{opacity:.4;cursor:default}
+.b:focus-visible,.sm:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.b.go{background:var(--gold);color:#1a1a10;border-color:var(--gold);font-weight:700}
+.sm{background:none;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:6px 10px;cursor:pointer}
+.sm[hidden]{display:none}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;width:min(520px,94vw);max-height:92dvh}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.in{padding:18px;display:flex;flex-direction:column;gap:12px;overflow:auto;max-height:90dvh}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.in .b{padding:12px 6px;font-size:16px}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+label.c{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+input[type=text],input:not([type]),input[type=number],select,textarea{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+/* iOS Safari は 16px 未満の入力欄にフォーカスすると画面を拡大してしまう。ラベル内でも 16px にそろえる */
+.in input[type=text],.in input:not([type]),.in input[type=number],.in select,.in textarea{font-size:16px}
+textarea{height:170px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace}
+.r3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+h2{margin:0;font-size:17px}
+small{color:var(--mute)}
+#dqm{margin:0;white-space:pre-line}
+#dqb{display:flex;gap:8px;flex-wrap:wrap}
+#dqb .b{flex:1;min-width:80px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){body{transition:none}}
+@media(max-height:430px) and (orientation:landscape){#tm{font-size:min(24vw,38vh)}#ctl .b{padding:8px}}
+</style>
+<style>.pj-bc ol{display:flex;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--mute,var(--text-muted,#9fb8a9))}.pj-bc li{margin:0}.pj-bc li+li::before{content:"›";margin:0 8px}.pj-bc a{color:inherit;text-decoration:none}.pj-bc a:hover,.pj-bc a:focus-visible{color:var(--gold,#e0b659)}</style>
+<style>.pj-bc{display:none!important}</style>
+</head>
+<body>
+<div id="app">
+<h1 class="sr">ポーカー ブラインドタイマー</h1>
+<div class="pj-bc" role="navigation" aria-label="パンくずリスト"><ol><li><a href="../index.html">♠ poker.jp</a></li><li aria-current="page">ブラインドタイマー</li></ol></div>
+  <div id="top"><span id="sn"></span><span class="acts"><button class="sm" id="ud" type="button" hidden>取り消し</button><button class="sm" id="fs" type="button" aria-label="全画面">全画面</button></span></div>
+  <div id="main">
+    <div id="lvl"></div>
+    <div id="bl"></div>
+    <div id="an"></div>
+    <button id="tm" type="button"></button>
+    <div id="nx"></div>
+  </div>
+  <div id="ctl">
+    <button class="b go" id="go" type="button">開始</button>
+    <button class="b" id="pv" type="button">前へ</button>
+    <button class="b" id="nt" type="button">次へ</button>
+    <button class="b" id="st" type="button">設定</button>
+  </div>
+  <div class="sr" id="live" role="status" aria-live="polite"></div>
+</div>
+
+<dialog id="dj"><div class="in">
+  <h2>残り時間を調整</h2>
+  <div class="g">
+    <button class="b" type="button" data-a="-60000">−1分</button><button class="b" type="button" data-a="60000">+1分</button>
+    <button class="b" type="button" data-a="-10000">−10秒</button><button class="b" type="button" data-a="10000">+10秒</button>
+  </div>
+  <button class="b" type="button" id="a1">残り1分にする</button>
+  <button class="b" type="button" id="a0">このレベルを最初から</button>
+  <div class="g"><input id="ti" placeholder="mm:ss（例 7:30）" inputmode="numeric"><button class="b" type="button" id="ts">時間を指定</button></div>
+  <button class="b" type="button" data-close>閉じる</button>
+</div></dialog>
+
+<dialog id="ds"><div class="in">
+  <h2>設定</h2>
+  <label>ブラインドセット<select id="sel"></select></label>
+  <label>セット名<input id="nm" type="text" maxlength="30"></label>
+  <div class="r3">
+    <label>1レベル（分）<input id="mn" type="number" min="1" max="99"></label>
+    <label>ブレイク間隔（レベル）<input id="ev" type="number" min="0" max="99"></label>
+    <label>ブレイク（分）<input id="bk" type="number" min="1" max="99"></label>
+  </div>
+  <label>ブラインド（1行に1レベル：SB BB アンティ）<textarea id="lv" spellcheck="false"></textarea></label>
+  <small>ブレイク間隔を0にするとブレイクなし。アンティは省略できます。数字は半角・全角、「1,000」のような桁区切り、スペース・スラッシュ区切りのどれでも読み取れます。</small>
+  <label class="c"><input type="checkbox" id="bba">アンティはBBアンティ（BBの人だけが支払う）</label>
+  <label class="c"><input type="checkbox" id="snd">レベル変更時に音を鳴らす</label>
+  <label class="c"><input type="checkbox" id="pre">残り1分で予告音を鳴らす</label>
+  <label class="c"><input type="checkbox" id="cd">残り10秒から0秒までカウントダウン音を鳴らす</label>
+  <div class="g"><label>音の種類<select id="tn"><option value="bell">ベル（鐘）</option><option value="chime">チャイム</option><option value="beep">ビープ</option></select></label><button class="b" type="button" id="pl" style="align-self:end">試聴</button></div>
+  <small>音の3つの設定は、それぞれ独立しています。iPhoneはマナーモード（消音スイッチ）がオンだと鳴りません。</small>
+  <button class="b go" type="button" id="ap">適用</button>
+  <small>内容を変えて適用すると、レベル1から始まります（音の設定だけなら進行はそのままです）。</small>
+  <div class="g">
+    <button class="b" type="button" id="sv">名前を付けて保存</button><button class="b" type="button" id="dl">このセットを削除</button>
+    <button class="b" type="button" id="ex">書き出し</button><button class="b" type="button" id="im">読み込み</button>
+  </div>
+  <button class="b" type="button" id="rs">初期値に戻す</button>
+  <button class="b" type="button" data-close>閉じる</button>
+  <input type="file" id="fi" accept=".json,application/json" hidden>
+</div></dialog>
+
+<dialog id="dq" aria-labelledby="dqm"><div class="in">
+  <p id="dqm"></p>
+  <input id="dqi" type="text" maxlength="30" hidden aria-labelledby="dqm">
+  <div id="dqb"></div>
+</div></dialog>
+
+<script>
+/**
+ * @file
+ * @brief ブラインドタイマー（blind-timer.html）（レベルごとの残り時間を表示し、ブレイク・音・全画面表示に対応する）
+ * @details
+ * ## 構成
+ * - 「CORE」と「END」の目印コメントの間は、画面（DOM）に依存しない部分です
+ *   （ブラインド表の読み取り、レベル列の組み立て、時間の書式、セットの検証）。
+ *   `tests/blind-timer.test.js` が、この部分だけを取り出して単体テストします。
+ * - その下が画面処理です（タイマーの進行、音、ダイアログ、保存）。
+ *
+ * ## 時間の数え方
+ * 実行中は「終了予定の時刻（Date.now）」を持ち、250msごとに残りを計算します。
+ * 画面が隠れて処理が遅れても、戻ったときに時刻から正しい残りを求め直します。
+ * 端末がスリープしても時間は進むので、monotonic な performance.now ではなく Date.now を使っています。
+ *
+ * ## 保存
+ * localStorage（キー pokerjp-blind-timer:v1）に、使用中のセット・進行位置・自分のセット・音の設定を保存します。
+ * 進行中でも、再読み込み後は一時停止の状態で再開します。
+ *
+ * ## ブラウザ標準のダイアログを使わない理由
+ * confirm / prompt / alert は、埋め込みやプレビューなどの環境では表示されず、
+ * 自動的に「いいえ」になることがあります。そのため画面内の dialog 要素で自作しています（ask 関数）。
+ *
+ * @copyright 2026 poker.jp
+ * @par ライセンス
+ * MIT-0
+ */
+/*CORE*/
+/** @brief 1つのセットに入れられるレベル数の上限。 */
+const MAX_LEVELS = 200;
+/** @brief ブラインドの数字の上限（異常な入力を弾く）。 */
+const MAX_BLIND = 1000000000;
+
+/**
+ * @brief 数値を整数に丸め、範囲に入っていなければ既定値を返す。
+ * @param v 値（数値または文字列）
+ * @param min 下限
+ * @param max 上限（超えたらこの値に丸める）
+ * @param def 既定値（数値でない、または下限未満のとき）
+ * @return 整数
+ */
+function clampInt(v, min, max, def) {
+  if (v === '' || v == null) return def;
+  v = +v;
+  return isFinite(v) && v >= min ? Math.min(max, Math.round(v)) : def;
+}
+
+/**
+ * @brief ブラインド表の文字列を読み取る。
+ * @details 1行に1レベル「SB BB アンティ」。次の書き方に対応する。
+ * - 全角数字（`１００ ２００`）。NFKC で半角にそろえる。
+ * - 桁区切り（`1,000 2,000`）。
+ * - 区切りは数字以外ならなんでもよい（スペース、`/`、`-`、`、` など）。
+ * - 行頭の `Lv.3` `レベル3` などの番号は読み飛ばす。
+ *
+ * 次の行は読み取れない行として errors に入れる。
+ * - 数字が2つ未満、4つ以上
+ * - SB・BB が0以下、BB が SB より小さい
+ * - 数字が大きすぎる
+ *
+ * 空行は無視する。
+ * @param text 入力の文字列
+ * @return `{rows:number[][], errors:{line:number,text:string,reason:string}[]}`
+ *   rows は `[SB, BB, アンティ]`（アンティの省略は0）。line は1始まり。
+ */
+function parseLevels(text) {
+  const rows = [];
+  const errors = [];
+  String(text).split(/\r?\n/).forEach(function (raw, idx) {
+    let t = raw.normalize('NFKC').trim();
+    if (!t) return;
+    t = t.replace(/^(?:lv\.?|level|レベル|l)\s*\d+\s*[:.)]?\s*/i, '');
+    t = t.replace(/(\d),(?=\d{3}(?!\d))/g, '$1');
+    const nums = (t.match(/\d+/g) || []).map(Number);
+    let reason = '';
+    if (nums.length < 2) reason = '数字が2つ以上必要です';
+    else if (nums.length > 3) reason = '数字は SB BB アンティ の3つまでです';
+    else if (!(nums[0] > 0) || !(nums[1] > 0)) reason = 'SBとBBは0より大きくしてください';
+    else if (nums[1] < nums[0]) reason = 'BBはSB以上にしてください';
+    else if (Math.max.apply(null, nums) > MAX_BLIND) reason = '数字が大きすぎます';
+    else if (rows.length >= MAX_LEVELS) reason = 'レベルは' + MAX_LEVELS + 'までです';
+    if (reason) {
+      errors.push({ line: idx + 1, text: raw.trim(), reason: reason });
+    } else {
+      rows.push([nums[0], nums[1], nums[2] || 0]);
+    }
+  });
+  return { rows: rows, errors: errors };
+}
+
+/**
+ * @brief parseLevels の rows を、入力欄に戻せる文字列にする。
+ * @param rows `[SB, BB, アンティ]` の配列
+ * @return 1行に1レベル（アンティが0なら省く）
+ */
+function levelsToText(rows) {
+  return rows.map(function (r) { return r[2] ? r.join(' ') : r[0] + ' ' + r[1]; }).join('\n');
+}
+
+/**
+ * @brief 外から来たセット（保存データ、書き出しファイル、URLのハッシュ）を、安全な形にそろえる。
+ * @details 型・範囲を確かめ、不正な値は既定値にする。読み取れるレベルが1つもなければ null。
+ * @param raw 任意の値
+ * @return `{name,min,every,brk,bba,lv}` または null
+ *   - name: セット名（30文字まで）
+ *   - min: 1レベルの分（1〜99）
+ *   - every: ブレイク間隔（レベル数、0＝ブレイクなし）
+ *   - brk: ブレイクの分（1〜99）
+ *   - bba: アンティが BB アンティか
+ *   - lv: ブラインド表（levelsToText の形）
+ */
+function normalizeSet(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const p = parseLevels(raw.lv == null ? '' : raw.lv);
+  if (!p.rows.length) return null;
+  return {
+    name: String(raw.name == null ? '' : raw.name).trim().slice(0, 30) || '無題',
+    min: clampInt(raw.min, 1, 99, 15),
+    every: clampInt(raw.every, 0, 99, 4),
+    brk: clampInt(raw.brk, 1, 99, 5),
+    bba: raw.bba === true,
+    lv: levelsToText(p.rows)
+  };
+}
+
+/**
+ * @brief 2つのセットの内容が同じか。
+ * @param a セット
+ * @param b セット
+ * @return 同じなら true
+ */
+function sameSet(a, b) {
+  return a.name === b.name && a.min === b.min && a.every === b.every &&
+    a.brk === b.brk && !!a.bba === !!b.bba && a.lv === b.lv;
+}
+
+/**
+ * @brief セットから、進行の順番（レベルとブレイク）を組み立てる。
+ * @details ブレイクは every レベルごとに入れる。最後のレベルのあとには入れない。
+ * @param s セット（normalizeSet を通したもの）
+ * @return 要素は次のどちらか。d は長さ（ミリ秒）。
+ *   - レベル `{t:'L', n:番号, N:全レベル数, sb, bb, a:アンティ, d}`
+ *   - ブレイク `{t:'B', d}`
+ */
+function buildSteps(s) {
+  const rows = parseLevels(s.lv).rows;
+  const out = [];
+  rows.forEach(function (l, i) {
+    out.push({ t: 'L', n: i + 1, N: rows.length, sb: l[0], bb: l[1], a: l[2] || 0, d: s.min * 60000 });
+    if (s.every > 0 && (i + 1) % s.every === 0 && i < rows.length - 1) {
+      out.push({ t: 'B', d: s.brk * 60000 });
+    }
+  });
+  return out;
+}
+
+/**
+ * @brief ミリ秒を mm:ss にする（秒は切り上げ。99:59 まで）。
+ * @param ms ミリ秒
+ * @return 例: "07:30"
+ */
+function formatTime(ms) {
+  const s = Math.min(5999, Math.max(0, Math.ceil(ms / 1000)));
+  return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+}
+
+/**
+ * @brief 「7:30」や「7」（＝7分）のような入力を、秒にする。全角も可。
+ * @param v 入力の文字列
+ * @return 秒（1〜5999）。読み取れなければ NaN。
+ */
+function parseTimeInput(v) {
+  const t = String(v).normalize('NFKC').trim();
+  let s;
+  const m = t.match(/^(\d{1,2}):(\d{1,2})$/);
+  if (m) {
+    if (+m[2] > 59) return NaN;
+    s = +m[1] * 60 + +m[2];
+  } else if (/^\d{1,2}$/.test(t)) {
+    s = +t * 60;
+  } else {
+    return NaN;
+  }
+  return s >= 1 && s <= 5999 ? s : NaN;
+}
+
+/**
+ * @brief 内蔵セットを作る。
+ * @param name 名前
+ * @param min 1レベルの分
+ * @param every ブレイク間隔
+ * @param brk ブレイクの分
+ * @param lv `;` 区切りのブラインド表
+ * @return セット
+ */
+function makeSet(name, min, every, brk, lv) {
+  return normalizeSet({ name: name, min: min, every: every, brk: brk, bba: false, lv: lv.split(';').join('\n') });
+}
+
+/** @brief 内蔵のブラインドセット。 */
+const BUILTIN = {
+  b1: makeSet('ターボ', 10, 4, 5, '25 50;50 100;100 200;150 300;200 400;300 600;500 1000;700 1400;1000 2000;1500 3000;2000 4000;3000 6000'),
+  b2: makeSet('スタンダード', 15, 4, 5, '25 50;50 100;75 150;100 200;150 300;200 400;300 600;400 800;500 1000;600 1200;800 1600;1000 2000'),
+  b3: makeSet('ディープスタック', 20, 4, 10, '25 50;50 100;75 150;100 200;125 250;150 300;200 400;250 500;300 600;400 800;500 1000;600 1200;800 1600;1000 2000')
+};
+/*END*/
+
+/** @brief 保存のキー（localStorage）。 */
+const KEY = 'pokerjp-blind-timer:v1';
+/** @brief 音の設定の初期値。 */
+const DEFAULT_OPTS = { snd: true, pre: true, cd: true, tone: 'bell' };
+/** @brief 音色の定義。f=基本周波数、ty=波形、d=長さ（秒）、p=[倍音の比, 音量の比]。 */
+const TONES = {
+  bell: { f: 660, ty: 'sine', d: 2, p: [[1, 1], [2.76, 0.45], [5.4, 0.2], [8.9, 0.1]] },
+  chime: { f: 1047, ty: 'sine', d: 1.5, p: [[1, 1], [2, 0.3], [3, 0.12]] },
+  beep: { f: 880, ty: 'triangle', d: 0.3, p: [[1, 1]] }
+};
+
+/** @brief 自分のセット（id → セット）。 */
+let custom = {};
+/** @brief 音の設定。 */
+let opts = Object.assign({}, DEFAULT_OPTS);
+/**
+ * @brief タイマーの状態。
+ * set=使用中のセットid、idx=現在の位置（steps の添字）、rem=残り（ms）、run=進行中か、
+ * end=終了予定の時刻（Date.now の値。run のときだけ有効）、warned=予告音を鳴らしたか、last=最後にカウントした秒。
+ */
+const S = { set: 'b2', idx: 0, rem: 0, run: false, end: 0, warned: false, last: -1 };
+/** @brief 使用中のセットから作った進行の順番。 */
+let steps = [];
+/** @brief 直前の手動操作の記録（取り消し用）。{idx, rem, at, run} または null。 */
+let undoMark = null;
+/** @brief 取り消しボタンを隠すタイマーの id。 */
+let undoTimer = 0;
+/** @brief Web Audio の AudioContext。最初の操作で作る。 */
+let ac = null;
+/** @brief 画面スリープ防止（Wake Lock）の現在のロック。 */
+let wl = null;
+/** @brief Wake Lock の取得中か。二重取得を防ぐ。 */
+let wlBusy = false;
+/** @brief スクリーンリーダーに最後に知らせた位置。 */
+let announcedIdx = -1;
+
+/**
+ * @brief 要素を id で取る。
+ * @param i 要素の id
+ * @return 要素
+ */
+function $(i) { return document.getElementById(i); }
+
+/**
+ * @brief セットを id で取る。見つからなければスタンダード。
+ * @param id セットの id
+ * @return セット
+ */
+function getSet(id) { return BUILTIN[id] || custom[id] || BUILTIN.b2; }
+
+/** @brief 使用中のセットから steps を作り直す。 */
+function rebuild() { steps = buildSteps(getSet(S.set)); }
+
+/** @brief 現在の状態を保存する。保存できない環境では何もしない。 */
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ set: S.set, idx: S.idx, rem: S.rem, custom: custom, opts: opts }));
+  } catch (e) { /* 保存できなくても進行はできる */ }
+}
+
+/**
+ * @brief 保存した状態を読み込む。壊れたデータは項目ごとに捨てる。
+ */
+function load() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d || typeof d !== 'object') return;
+    custom = {};
+    if (d.custom && typeof d.custom === 'object') {
+      Object.keys(d.custom).forEach(function (k) {
+        if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+        const s = normalizeSet(d.custom[k]);
+        if (s) custom[k] = s;
+      });
+    }
+    const o = d.opts && typeof d.opts === 'object' ? d.opts : {};
+    opts = {
+      snd: o.snd !== false,
+      pre: o.pre !== false,
+      cd: o.cd !== false,
+      tone: TONES[o.tone] ? o.tone : 'bell'
+    };
+    if (typeof d.set === 'string' && (BUILTIN[d.set] || custom[d.set])) S.set = d.set;
+    rebuild();
+    S.idx = 0;
+    S.rem = steps[0].d;
+    if (Number.isInteger(d.idx) && d.idx >= 0 && d.idx < steps.length) {
+      S.idx = d.idx;
+      S.rem = Math.min(Math.max(+d.rem || 0, 0), steps[S.idx].d);
+    }
+  } catch (e) { /* 壊れた保存データは無視する */ }
+}
+
+/** @brief 終了した状態か（最後のレベルで残りが0）。 */
+function isFinished() { return !S.run && S.rem <= 0 && S.idx >= steps.length - 1; }
+
+/**
+ * @brief 進行しているか（リセットすると失われるものがあるか）。
+ * @return 進行中、2レベル目以降、または時間が減っているなら true
+ */
+function progressed() { return S.run || S.idx > 0 || S.rem < steps[S.idx].d; }
+
+/**
+ * @brief 「SB / BB」の文字列。
+ * @param x レベルの要素
+ * @return 例: "100 / 200"
+ */
+function blindText(x) { return x.sb + ' / ' + x.bb; }
+
+/**
+ * @brief アンティの表示名。BBアンティのセットなら「BBアンティ」。
+ * @return "BBアンティ" または "アンティ"
+ */
+function anteLabel() { return getSet(S.set).bba ? 'BBアンティ' : 'アンティ'; }
+
+/**
+ * @brief 画面を状態から描き直す。250msごとに呼ばれるので、変わった所だけ書き換える。
+ */
+function render() {
+  const c = steps[S.idx];
+  const n = steps[S.idx + 1];
+  const isBreak = c.t === 'B';
+  const fin = isFinished();
+  document.body.classList.toggle('brk', isBreak);
+  $('sn').textContent = getSet(S.set).name;
+  $('lvl').textContent = isBreak ? 'ブレイク' : 'レベル ' + c.n + ' / ' + c.N + (fin ? '（終了）' : '');
+  $('bl').textContent = isBreak ? '休憩' : blindText(c);
+  $('an').textContent = !isBreak && c.a ? anteLabel() + ' ' + c.a : '';
+
+  const ts = formatTime(S.rem);
+  const tm = $('tm');
+  if (tm.dataset.t !== ts) {
+    tm.dataset.t = ts;
+    tm.innerHTML = ts.split('').map(function (ch) { return ch === ':' ? '<i class="c">:</i>' : '<i>' + ch + '</i>'; }).join('');
+    // 子要素が1桁ずつ分かれているので、読み上げ用に時刻を名前にする
+    tm.setAttribute('aria-label', '残り時間 ' + ts.slice(0, 2) + '分' + ts.slice(3) + '秒。押すと調整できます');
+  }
+  tm.classList.toggle('low', S.rem <= 60000 && S.rem > 0);
+
+  $('nx').textContent = n
+    ? (n.t === 'B' ? '次：ブレイク ' + Math.round(n.d / 60000) + '分' : '次：' + blindText(n) + (n.a ? '（' + anteLabel() + ' ' + n.a + '）' : ''))
+    : '最終レベル';
+  $('go').textContent = S.run ? '一時停止' : (fin ? '最初から' : '開始');
+  $('pv').disabled = S.idx <= 0;
+  $('nt').disabled = S.idx >= steps.length - 1;
+
+  if (announcedIdx !== S.idx) {
+    announcedIdx = S.idx;
+    $('live').textContent = isBreak ? 'ブレイク ' + Math.round(c.d / 60000) + '分' : 'レベル ' + c.n + '、ブラインド ' + blindText(c);
+  }
+}
+
+/* ---------- 音 ---------- */
+
+/**
+ * @brief AudioContext を用意して再開する。ユーザー操作の中で呼ぶこと。
+ * @return 使えるなら true
+ */
+function audio() {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const p = ac.resume();
+    if (p && p.catch) p.catch(function () { /* 再開できなくても次の操作で再試行する */ });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+/**
+ * @brief 1つの音（倍音の重ね合わせ）を予約する。
+ * @param T 音色（TONES の要素）
+ * @param f 基本周波数（Hz）
+ * @param t 鳴らし始める時刻（AudioContext の時計）
+ * @param d 長さ（秒）
+ * @param v 音量
+ */
+function note(T, f, t, d, v) {
+  T.p.forEach(function (pr) {
+    const o = ac.createOscillator();
+    const g = ac.createGain();
+    o.type = T.ty;
+    o.frequency.value = f * pr[0];
+    o.connect(g);
+    g.connect(ac.destination);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(v * pr[1], t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.start(t);
+    o.stop(t + d + 0.05);
+  });
+}
+
+/**
+ * @brief 音を鳴らす。種類ごとの設定（opts）が切ってあれば鳴らさない。
+ * @param kind 'tick'＝カウントダウン、'warn'＝残り1分の予告、'end'＝レベル変更・終了
+ * @param force true なら設定にかかわらず鳴らす（試聴用）
+ */
+function snd(kind, force) {
+  if (!force) {
+    if (kind === 'end' && !opts.snd) return;
+    if (kind === 'warn' && !opts.pre) return;
+    if (kind === 'tick' && !opts.cd) return;
+  }
+  if (!audio()) return;
+  const T = TONES[opts.tone] || TONES.bell;
+  const t = ac.currentTime;
+  const long = T.d > 0.5;
+  if (kind === 'tick') {
+    note(T, T.f, t, Math.min(T.d, 0.45), 0.25);
+  } else if (kind === 'warn') {
+    note(T, T.f, t, Math.min(T.d, 1), 0.25);
+    note(T, T.f * 1.25, t + 0.3, Math.min(T.d, 1), 0.25);
+  } else {
+    const count = long ? 2 : 3;
+    const gap = long ? 0.7 : 0.35;
+    const f = long ? T.f * 0.8 : T.f;
+    for (let i = 0; i < count; i++) note(T, f, t + i * gap, T.d, 0.3);
+  }
+}
+
+/* ---------- 画面を消さない（Wake Lock） ---------- */
+
+/** @brief 進行中なら、画面スリープを防ぐロックを取る。 */
+async function wake() {
+  if (!S.run || wl || wlBusy || !navigator.wakeLock) return;
+  wlBusy = true;
+  try {
+    const lock = await navigator.wakeLock.request('screen');
+    if (!S.run) {
+      lock.release();   // 取得している間に一時停止された
+    } else {
+      wl = lock;
+      lock.addEventListener('release', function () { if (wl === lock) wl = null; });
+    }
+  } catch (e) { /* 対応していない、または許可されない */ }
+  wlBusy = false;
+}
+
+/** @brief 画面スリープを防ぐロックを手放す。 */
+function unwake() {
+  try { if (wl) wl.release(); } catch (e) { /* 何もしない */ }
+  wl = null;
+}
+
+/* ---------- 進行 ---------- */
+
+/**
+ * @brief 手動操作の直前の状態を記録し、「取り消し」ボタンを10秒間出す。
+ */
+function mark() {
+  undoMark = { idx: S.idx, rem: S.rem, at: Date.now(), run: S.run };
+  $('ud').hidden = false;
+  clearTimeout(undoTimer);
+  undoTimer = setTimeout(function () { $('ud').hidden = true; undoMark = null; }, 10000);
+}
+
+/**
+ * @brief 直前の手動操作を取り消す。進行中なら、その間に経過した時間は引く。
+ */
+function undo() {
+  if (!undoMark) return;
+  const m = undoMark;
+  let rem = m.rem;
+  if (m.run && S.run) rem = Math.max(1000, m.rem - (Date.now() - m.at));
+  undoMark = null;
+  $('ud').hidden = true;
+  clearTimeout(undoTimer);
+  S.idx = Math.max(0, Math.min(steps.length - 1, m.idx));
+  setRem(Math.max(1000, rem));
+}
+
+/**
+ * @brief 指定した位置の先頭に移る（残りはそのレベルの全長に戻る）。
+ * @param i 位置（steps の添字。範囲外は端に丸める）
+ * @param user true なら利用者の操作として、取り消せるよう記録する
+ */
+function go(i, user) {
+  if (user) mark();
+  S.idx = Math.max(0, Math.min(steps.length - 1, i));
+  S.rem = steps[S.idx].d;
+  S.warned = S.rem <= 60000;
+  S.last = Math.ceil(S.rem / 1000);
+  if (S.run) S.end = Date.now() + S.rem;
+  save();
+  render();
+}
+
+/**
+ * @brief 残り時間を指定した値にする。
+ * @param ms 残り（ミリ秒）
+ */
+function setRem(ms) {
+  S.rem = ms;
+  S.warned = ms <= 60000;
+  S.last = Math.ceil(ms / 1000);
+  if (S.run) S.end = Date.now() + ms;
+  save();
+  render();
+}
+
+/**
+ * @brief 残り時間を増減する（取り消し可能）。1秒〜99:59 に収める。
+ * @param ms 増減（ミリ秒）
+ */
+function adj(ms) {
+  mark();
+  setRem(Math.max(1000, Math.min(99 * 60000 + 59000, S.rem + ms)));
+}
+
+/** @brief 開始・一時停止。終了後に押すとレベル1から始める。 */
+function toggle() {
+  if (S.run) {
+    S.run = false;
+    unwake();
+  } else {
+    if (S.rem <= 0) go(0);
+    S.run = true;
+    S.end = Date.now() + S.rem;
+    audio();
+    wake();
+  }
+  save();
+  render();
+}
+
+/**
+ * @brief 250msごとに呼ばれ、残りを時刻から求めて、レベル変更・予告音・カウントダウンを処理する。
+ * @details 長く止まっていたあとでも、複数のレベルをまたいで正しい位置まで進める。
+ * このとき終了音は、またいだ数にかかわらず1回だけ鳴らす。
+ */
+function tick() {
+  if (!S.run) return;
+  S.rem = S.end - Date.now();
+  let crossed = 0;
+  while (S.rem <= 0) {
+    if (S.idx >= steps.length - 1) {
+      S.run = false;
+      S.rem = 0;
+      unwake();
+      crossed++;
+      break;
+    }
+    S.idx++;
+    S.end += steps[S.idx].d;
+    S.rem = S.end - Date.now();
+    S.last = -1;
+    crossed++;
+  }
+  if (crossed > 0) {
+    S.warned = S.rem <= 60000;
+    snd('end');
+    save();
+  }
+  if (S.run && opts.pre && !S.warned && S.rem <= 60000) {
+    S.warned = true;
+    snd('warn');
+  }
+  if (S.run && opts.cd) {
+    const q = Math.ceil(S.rem / 1000);
+    if (q >= 1 && q <= 10 && q !== S.last) {
+      S.last = q;
+      snd('tick');
+    }
+  }
+  render();
+}
+
+/**
+ * @brief セットを切り替えて、レベル1から始める。進行があれば確認する。
+ * @param id セットの id
+ * @return 切り替えたら true、確認で取りやめたら false
+ */
+async function applySet(id) {
+  if (progressed() && !(await confirmBox('現在の進行をリセットして、レベル1から始めますか？'))) return false;
+  S.set = id;
+  rebuild();
+  S.run = false;
+  unwake();
+  go(0);
+  return true;
+}
+
+/* ---------- ダイアログ ---------- */
+
+/**
+ * @brief 画面内の確認ダイアログを出す（confirm / prompt / alert の代わり）。
+ * @param o 設定。次の項目をもつ。
+ *   - message: 本文（改行可）
+ *   - input: 文字列を入れると、入力欄を出して初期値にする（省略＝入力欄なし）
+ *   - buttons: ボタンの文字（先頭が主ボタン）。省略は ['OK']
+ * @return Promise。`{index, value}`。index は押したボタンの番号、Esc で閉じたときは -1。value は入力欄の値。
+ */
+function ask(o) {
+  return new Promise(function (resolve) {
+    const dlg = $('dq');
+    const inp = $('dqi');
+    const box = $('dqb');
+    let done = false;
+    function finish(index) {
+      if (done) return;
+      done = true;
+      const value = inp.value;
+      if (dlg.open) dlg.close();
+      resolve({ index: index, value: value });
+    }
+    $('dqm').textContent = o.message;
+    inp.hidden = o.input == null;
+    if (o.input != null) inp.value = o.input;
+    box.innerHTML = '';
+    (o.buttons || ['OK']).forEach(function (label, idx) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'b' + (idx === 0 ? ' go' : '');
+      b.textContent = label;
+      b.onclick = function () { finish(idx); };
+      box.appendChild(b);
+    });
+    dlg.onclose = function () { finish(-1); };
+    dlg.showModal();
+    if (o.input != null) { inp.focus(); inp.select(); } else { box.firstChild.focus(); }
+  });
+}
+
+/**
+ * @brief 「OK／キャンセル」の確認。
+ * @param message 本文
+ * @return Promise。OK なら true。
+ */
+async function confirmBox(message) {
+  return (await ask({ message: message, buttons: ['OK', 'キャンセル'] })).index === 0;
+}
+
+/**
+ * @brief お知らせ（OK だけ）。
+ * @param message 本文
+ * @return Promise
+ */
+function notice(message) { return ask({ message: message }); }
+
+/**
+ * @brief 背景のクリックでダイアログを閉じるようにする。
+ * @details 「押した場所」も背景だったときだけ閉じる。入力欄で文字を選択して背景で離したときに、
+ * 編集中の内容ごと閉じてしまうのを防ぐ。
+ * @param d dialog 要素
+ */
+function backdropClose(d) {
+  let downOnBackdrop = false;
+  d.addEventListener('pointerdown', function (e) { downOnBackdrop = e.target === d; });
+  d.addEventListener('click', function (e) {
+    if (e.target === d && downOnBackdrop) d.close();
+    downOnBackdrop = false;
+  });
+}
+
+/* ---------- 設定 ---------- */
+
+/**
+ * @brief セット選択欄を作り直す。
+ * @param v 選択する id
+ */
+function refSel(v) {
+  const s = $('sel');
+  s.innerHTML = '';
+  function group(label, items) {
+    const g = document.createElement('optgroup');
+    g.label = label;
+    items.forEach(function (it) {
+      const o = document.createElement('option');
+      o.value = it[0];
+      o.textContent = it[1];
+      g.appendChild(o);
+    });
+    s.appendChild(g);
+  }
+  group('内蔵', Object.keys(BUILTIN).map(function (k) { return [k, BUILTIN[k].name]; }));
+  const c = Object.keys(custom);
+  if (c.length) group('自分のセット', c.map(function (k) { return [k, custom[k].name]; }));
+  s.value = v;
+}
+
+/**
+ * @brief 設定の入力欄に、セットの内容を入れる。
+ * @param id セットの id
+ */
+function fill(id) {
+  const s = getSet(id);
+  $('nm').value = s.name;
+  $('mn').value = s.min;
+  $('ev').value = s.every;
+  $('bk').value = s.brk;
+  $('lv').value = s.lv;
+  $('bba').checked = !!s.bba;
+  $('dl').disabled = !!BUILTIN[id];
+}
+
+/** @brief 設定ダイアログを開く。 */
+function openSet() {
+  refSel(S.set);
+  fill(S.set);
+  $('snd').checked = opts.snd;
+  $('pre').checked = opts.pre;
+  $('cd').checked = opts.cd;
+  $('tn').value = opts.tone;
+  $('ds').showModal();
+}
+
+/** @brief 音の設定の入力欄を opts に反映する。 */
+function readOpts() {
+  opts.snd = $('snd').checked;
+  opts.pre = $('pre').checked;
+  opts.cd = $('cd').checked;
+  opts.tone = $('tn').value;
+}
+
+/**
+ * @brief 設定の入力欄から、セットを作る。読み取れない行があれば知らせて null を返す。
+ * @return Promise。セット、または null。
+ */
+async function readForm() {
+  const p = parseLevels($('lv').value);
+  if (!p.rows.length) {
+    await notice('ブラインドを1行以上入力してください（例: 25 50）');
+    return null;
+  }
+  if (p.errors.length) {
+    await notice('読み取れない行があります。\n' + p.errors.slice(0, 5).map(function (e) {
+      return e.line + '行目「' + e.text + '」：' + e.reason;
+    }).join('\n') + (p.errors.length > 5 ? '\n…ほか' + (p.errors.length - 5) + '行' : ''));
+    return null;
+  }
+  return normalizeSet({
+    name: $('nm').value.trim() || '無題',
+    min: $('mn').value,
+    every: $('ev').value,
+    brk: $('bk').value,
+    bba: $('bba').checked,
+    lv: levelsToText(p.rows)
+  });
+}
+
+/** 適用：内蔵セットを編集したときは「（編集中）」の下書きとして保存して使う。 */
+$('ap').onclick = async function () {
+  const f = await readForm();
+  if (!f) return;
+  readOpts();
+  const id = $('sel').value;
+  let key = id;
+  if (BUILTIN[id] && !sameSet(f, BUILTIN[id])) {
+    if (f.name === BUILTIN[id].name) f.name += '（編集中）';
+    key = 'draft';
+  }
+  // 音の設定だけを変えたときは、進行をリセットしない
+  if (key === S.set && sameSet(f, getSet(S.set))) {
+    save();
+    $('ds').close();
+    return;
+  }
+  const isCustom = !BUILTIN[key];
+  const backup = custom[key];
+  if (isCustom) custom[key] = f;
+  if (await applySet(key)) {
+    $('ds').close();
+  } else {
+    // 確認で取りやめたので、書き換えた自分のセットを元に戻す
+    if (isCustom) { if (backup) custom[key] = backup; else delete custom[key]; }
+    save();
+  }
+};
+$('sel').onchange = function () { fill($('sel').value); };
+
+/** 名前を付けて保存。 */
+$('sv').onclick = async function () {
+  const f = await readForm();
+  if (!f) return;
+  const r = await ask({ message: 'セット名', input: f.name.replace('（編集中）', ''), buttons: ['保存', 'キャンセル'] });
+  if (r.index !== 0) return;
+  const id = 'c' + Date.now().toString(36);
+  custom[id] = Object.assign(f, { name: r.value.trim().slice(0, 30) || '無題' });
+  readOpts();
+  if (await applySet(id)) { refSel(id); $('ds').close(); } else { refSel(id); save(); }
+};
+
+/** 自分のセットの削除。 */
+$('dl').onclick = async function () {
+  const id = $('sel').value;
+  if (BUILTIN[id] || !custom[id]) return;
+  if (!(await confirmBox('「' + custom[id].name + '」を削除しますか？'))) return;
+  delete custom[id];
+  if (S.set === id) {
+    S.set = 'b2';
+    rebuild();
+    S.run = false;
+    unwake();
+    go(0);
+  }
+  save();
+  refSel(S.set);
+  fill(S.set);
+};
+
+/** 書き出し：自分のセットを JSON にして保存する。 */
+$('ex').onclick = function () {
+  const b = new Blob([JSON.stringify({ app: 'pokerjp-blind-timer', v: 1, sets: custom }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(b);
+  a.download = 'blind-sets.json';
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+};
+$('im').onclick = function () { $('fi').click(); };
+
+/** 読み込み：JSON のセットを「追加」または「置き換え」で取り込む。 */
+$('fi').onchange = function (e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  if (f.size > 1000000) { notice('ファイルが大きすぎます（1MBまで）'); return; }
+  const r = new FileReader();
+  r.onload = async function () {
+    let sets;
+    try {
+      const d = JSON.parse(r.result);
+      if (!d || d.app !== 'pokerjp-blind-timer' || !d.sets || typeof d.sets !== 'object') throw new Error('形式');
+      sets = Object.values(d.sets).map(normalizeSet).filter(Boolean).slice(0, 50);
+      if (!sets.length) throw new Error('空');
+    } catch (x) {
+      await notice('読み込めないファイルです');
+      return;
+    }
+    const c = await ask({
+      message: sets.length + '件のセットが見つかりました。\n追加：いまのセットに加えます\n置き換え：保存済みのセットを（使用中のものを除いて）消して読み込みます',
+      buttons: ['追加', '置き換え', 'やめる']
+    });
+    if (c.index !== 0 && c.index !== 1) return;
+    if (c.index === 1) {
+      Object.keys(custom).forEach(function (k) { if (k !== S.set) delete custom[k]; });
+    }
+    const stamp = Date.now().toString(36);
+    sets.forEach(function (s, i) { custom['c' + stamp + i] = s; });
+    save();
+    refSel(S.set);
+    fill(S.set);
+    await notice(sets.length + '件のセットを読み込みました');
+  };
+  r.readAsText(f);
+};
+
+/** 初期値に戻す：保存したものをすべて消す。 */
+$('rs').onclick = async function () {
+  if (!(await confirmBox('保存した設定とセットをすべて消して、初期値に戻しますか？'))) return;
+  try { localStorage.removeItem(KEY); } catch (e) { /* 何もしない */ }
+  custom = {};
+  opts = Object.assign({}, DEFAULT_OPTS);
+  S.set = 'b2';
+  rebuild();
+  S.run = false;
+  unwake();
+  go(0);
+  $('ds').close();
+};
+
+$('tn').onchange = function () { opts.tone = $('tn').value; save(); snd('end', true); };
+$('pl').onclick = function () {
+  opts.tone = $('tn').value;
+  snd('tick', true);
+  setTimeout(function () { snd('tick', true); }, 900);
+  setTimeout(function () { snd('end', true); }, 1800);
+};
+
+/* ---------- 操作 ---------- */
+
+$('go').onclick = toggle;
+$('pv').onclick = function () { go(S.idx - 1, true); };
+$('nt').onclick = function () { go(S.idx + 1, true); };
+$('st').onclick = openSet;
+$('ud').onclick = undo;
+$('tm').onclick = function () { $('ti').value = ''; $('dj').showModal(); };
+$('dj').querySelectorAll('[data-a]').forEach(function (b) { b.onclick = function () { adj(+b.dataset.a); }; });
+$('a1').onclick = function () { mark(); setRem(60000); };
+$('a0').onclick = function () { mark(); setRem(steps[S.idx].d); };
+$('ts').onclick = async function () {
+  const s = parseTimeInput($('ti').value);
+  if (isNaN(s)) { await notice('「7:30」のように入力してください（0:01〜99:59）'); return; }
+  mark();
+  setRem(s * 1000);
+  $('dj').close();
+};
+
+document.querySelectorAll('dialog[id=dj],dialog[id=ds]').forEach(backdropClose);
+document.querySelectorAll('dialog').forEach(function (d) {
+  d.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { d.close(); }; });
+});
+
+/** 全画面。対応していない端末（iPhone など）ではボタンを隠す。 */
+(function () {
+  const el = document.documentElement;
+  const req = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!req) { $('fs').hidden = true; return; }
+  $('fs').onclick = function () {
+    try {
+      const p = document.fullscreenElement ? document.exitFullscreen() : req.call(el);
+      if (p && p.catch) p.catch(function () { /* 拒否されても何もしない */ });
+    } catch (e) { /* 何もしない */ }
+  };
+})();
+
+/**
+ * キー操作：Space＝開始/停止、←→＝前/次のレベル、↑↓＝±1分（Shift で±10秒）。
+ * 入力欄の中、ダイアログの表示中、Ctrl/Alt/Meta を押しているときは無視する。
+ * ボタンにフォーカスがあっても矢印は効く（Space はボタンの標準動作＝クリックに任せる）。
+ */
+document.addEventListener('keydown', function (e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.defaultPrevented) return;
+  if (document.querySelector('dialog[open]')) return;
+  const tag = e.target.tagName;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+  const k = e.key;
+  if (k === ' ') {
+    if (tag === 'BUTTON') return;
+    e.preventDefault();
+    toggle();
+  } else if (k === 'ArrowLeft') {
+    if (S.idx > 0) go(S.idx - 1, true);
+  } else if (k === 'ArrowRight') {
+    if (S.idx < steps.length - 1) go(S.idx + 1, true);
+  } else if (k === 'ArrowUp') {
+    e.preventDefault();
+    adj(e.shiftKey ? 10000 : 60000);
+  } else if (k === 'ArrowDown') {
+    e.preventDefault();
+    adj(e.shiftKey ? -10000 : -60000);
+  }
+});
+
+document.addEventListener('visibilitychange', function () {
+  if (document.hidden) { save(); return; }
+  wake();
+  if (ac && ac.state !== 'running') { const p = ac.resume(); if (p && p.catch) p.catch(function () { /* 何もしない */ }); }
+  tick();
+});
+window.addEventListener('pagehide', save);
+window.addEventListener('beforeunload', save);
+
+/**
+ * @brief 「ストラクチャー自動生成」から渡されたセットを読み込む（URLのハッシュ `#set=…`）。
+ * @details 値は normalizeSet で検査する。読み込んだらハッシュを消す。
+ * ページを開いたまま、ハッシュだけが変わったときにも呼ばれる。
+ */
+async function fromHash() {
+  const m = location.hash.match(/^#set=(.+)$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let f;
+  try {
+    const raw = JSON.parse(decodeURIComponent(m[1]));
+    if (raw && typeof raw === 'object' && raw.every == null) raw.every = 0;
+    if (raw && typeof raw === 'object' && raw.brk == null) raw.brk = 10;
+    f = normalizeSet(raw);
+    if (!f) throw new Error('空');
+  } catch (e) {
+    await notice('ストラクチャーを読み込めませんでした');
+    return;
+  }
+  const same = Object.keys(custom).find(function (k) { return sameSet(custom[k], f); });
+  const id = same || 'c' + Date.now().toString(36);
+  const had = !!custom[id];
+  custom[id] = f;
+  if (!(await applySet(id))) {
+    if (!had) delete custom[id];
+    save();
+  }
+}
+window.addEventListener('hashchange', fromHash);
+
+/* ---------- 起動 ---------- */
+rebuild();
+S.rem = steps[0].d;
+load();
+S.warned = S.rem <= 60000;
+render();
+fromHash();
+setInterval(tick, 250);
+setInterval(function () { if (S.run) save(); }, 5000);
+</script>
+</body>
+</html>

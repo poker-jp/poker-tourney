@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Copyright (c) 2026 poker.jp -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<title>トーナメント・ストラクチャー自動生成 | poker.jp</title>
+<meta name="description" content="参加人数と遊びたい時間を選ぶだけで、ブラインド表と初期チップ配分の目安を作り、ブラインドタイマーに渡せます。">
+<link rel="canonical" href="https://poker.jp/tourney/structure.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="poker.jp">
+<meta property="og:title" content="トーナメント・ストラクチャー自動生成 | poker.jp">
+<meta property="og:description" content="参加人数と遊びたい時間を選ぶだけで、ブラインド表と初期チップ配分の目安を作り、ブラインドタイマーに渡せます。">
+<meta property="og:url" content="https://poker.jp/tourney/structure.html">
+<meta property="og:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="トーナメント・ストラクチャー自動生成 | poker.jp">
+<meta name="twitter:description" content="参加人数と遊びたい時間を選ぶだけで、ブラインド表と初期チップ配分の目安を作り、ブラインドタイマーに渡せます。">
+<meta name="twitter:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:image:alt" content="poker.jp ♠ 日本語ポーカー情報サイト">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "poker.jp", "item": "https://poker.jp/"}, {"@type": "ListItem", "position": 2, "name": "ストラクチャー自動生成", "item": "https://poker.jp/tourney/structure.html"}]}</script>
+<style>
+a:where(:link,:visited){color:var(--gold,#e0b659)}
+details summary{cursor:pointer;color:var(--gold)}
+:root{--bg:#0f3b2e;--panel:#0a2a20;--ink:#f4efdf;--mute:#9fb8a9;--gold:#e0b659;--line:#2c5a49;--ok:#2ecc71;--warn:#ff8a5c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
+main{max-width:680px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) 16px 48px;display:flex;flex-direction:column;gap:18px}
+h1{font-size:22px;margin:0}
+.lead{color:var(--mute);margin:4px 0 0;font-size:13px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:15px;color:var(--gold);margin:0 0 10px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.field{margin-bottom:12px}
+.field:last-child{margin-bottom:0}
+label{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+select,input[type=number]{width:100%;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:16px;font-family:inherit}
+select{padding-right:32px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23e0b659' d='M1.4 0L6 4.6 10.6 0 12 1.4l-6 6-6-6z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center}
+select:focus,input[type=number]:focus{border-color:var(--gold);outline:none}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.row2{grid-template-columns:1fr}}
+.btn-bar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+button{background:var(--gold);color:#14261f;border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit}
+button.sub{background:var(--bg);color:var(--ink);border:1px solid var(--line);font-weight:400}
+button:hover,button:focus-visible{opacity:.92;outline:2px solid var(--gold);outline-offset:1px}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-bottom:12px}
+.stat-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 8px;text-align:center}
+.stat-label{font-size:11px;color:var(--mute);display:block}
+.stat-val{font-size:16px;font-weight:700;color:var(--gold);margin-top:2px;display:block}
+.chip-box{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
+.chip-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip-tag{background:var(--panel);border:1px solid var(--gold);color:var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+th{background:#072018;color:var(--mute);font-weight:700;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid rgba(44,90,73,.45);white-space:nowrap}
+tr:last-child td{border-bottom:none}
+th:first-child,td:first-child{text-align:center}
+tr.is-break td{background:rgba(224,182,89,.12);color:var(--gold);text-align:center;font-weight:700}
+tr.is-est td{background:rgba(46,204,113,.10)}
+.badge{display:inline-block;font-size:10px;background:var(--ok);color:#0a2a20;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:4px;vertical-align:middle}
+pre.out{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.7;font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",monospace}
+.status{font-size:12px;color:var(--ok);min-height:18px;margin-top:6px}
+.note{font-size:12px;color:var(--mute);margin:6px 0 0}
+.note.warn{color:var(--warn)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.pj-bc ol{display:flex;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--mute,var(--text-muted,#9fb8a9))}.pj-bc li{margin:0}.pj-bc li+li::before{content:"›";margin:0 8px}.pj-bc a{color:inherit;text-decoration:none}.pj-bc a:hover,.pj-bc a:focus-visible{color:var(--gold,#e0b659)}
+</style>
+</head>
+<body>
+<main>
+<div class="pj-bc" role="navigation" aria-label="パンくずリスト"><ol><li><a href="../index.html">♠ poker.jp</a></li><li aria-current="page">ストラクチャー自動生成</li></ol></div>
+<header>
+  <h1>トーナメント・ストラクチャー自動生成</h1>
+  <p class="lead">参加人数と遊びたい時間などを選ぶだけで、ブラインド表と初期チップ配分の目安を作ります。できた表はブラインドタイマーにそのまま渡せます。</p>
+</header>
+
+<section>
+  <h2>1. 条件を選択</h2>
+  <div class="row2">
+    <div class="field">
+      <label for="players">参加人数（2〜999）</label>
+      <input type="number" id="players" min="2" max="999" step="1" value="9" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="seats">1テーブルの席数</label>
+      <select id="seats">
+        <option value="6">6人</option>
+        <option value="7">7人</option>
+        <option value="8">8人</option>
+        <option value="9" selected>9人</option>
+        <option value="10">10人</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label for="duration">遊びたい目安時間（決着目標）</label>
+      <select id="duration">
+        <option value="60">1時間（サクッと決着）</option>
+        <option value="90">1時間30分</option>
+        <option value="120" selected>2時間（標準ホームゲーム）</option>
+        <option value="150">2時間30分</option>
+        <option value="180">3時間（ゆったり）</option>
+        <option value="240">4時間</option>
+        <option value="300">5時間</option>
+        <option value="360">6時間（本格トーナメント）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="stack">初期スタック（1人あたりのチップ）</label>
+      <select id="stack">
+        <option value="3000" selected>3,000</option>
+        <option value="5000">5,000</option>
+        <option value="10000">10,000</option>
+        <option value="15000">15,000</option>
+        <option value="20000">20,000</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label for="pace">進行テンポ（ブラインド上昇）</label>
+      <select id="pace">
+        <option value="turbo">ターボ（上昇早め・回転重視）</option>
+        <option value="standard" selected>スタンダード（バランス重視）</option>
+        <option value="deep">ディープ（序盤じっくり）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="minChip">最小チップ単位</label>
+      <select id="minChip">
+        <option value="25" selected>額面25のチップから（25 / 100 / 500 / 1000）</option>
+        <option value="100">額面100のチップから（100 / 500 / 1000 / 5000）</option>
+        <option value="500">額面500のチップから（500 / 1000 / 5000）</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label for="bba">BBアンティ（BBと同額）</label>
+      <select id="bba">
+        <option value="0" selected>なし（SB/BBのみ）</option>
+        <option value="1">Lv.1から</option>
+        <option value="3">Lv.3から</option>
+        <option value="5">Lv.5から</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="levelMin">1レベルの長さ</label>
+      <select id="levelMin">
+        <option value="auto" selected>自動（目標時間に合わせる）</option>
+        <option value="5">5分</option>
+        <option value="10">10分</option>
+        <option value="15">15分</option>
+        <option value="20">20分</option>
+        <option value="25">25分</option>
+        <option value="30">30分</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="field">
+      <label for="breaks">休憩（カラーアップ）</label>
+      <select id="breaks">
+        <option value="auto">あり（一定のレベルごとに10分休憩）</option>
+        <option value="none" selected>なし（ノンストップ進行）</option>
+      </select>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>2. 推奨チップ配分と進行目安</h2>
+  <div class="summary-grid">
+    <div class="stat-box"><span class="stat-label">1レベル時間</span><span class="stat-val" id="statLvMin"></span></div>
+    <div class="stat-box"><span class="stat-label">総チップ量</span><span class="stat-val" id="statTotalChips"></span></div>
+    <div class="stat-box"><span class="stat-label">決着目安レベル</span><span class="stat-val" id="statEstLv"></span></div>
+    <div class="stat-box"><span class="stat-label">決着目安の時間</span><span class="stat-val" id="statEstTime"></span></div>
+  </div>
+  <div class="chip-box">
+    <span style="color:var(--mute)">1人あたりの推奨配布チップ内訳：</span>
+    <div class="chip-list" id="chipDist"></div>
+    <div style="margin-top:8px;color:var(--mute)">全員分の必要枚数：<span id="chipTotal"></span></div>
+  </div>
+  <div id="notes" aria-live="polite"></div>
+</section>
+
+<section>
+  <h2>3. 生成されたストラクチャー表</h2>
+  <div class="table-wrap">
+    <table>
+      <caption class="sr">レベルごとのブラインド</caption>
+      <thead>
+        <tr>
+          <th scope="col">Lv</th>
+          <th scope="col">時間</th>
+          <th scope="col">終了（開始から）</th>
+          <th scope="col">SB / BB</th>
+          <th scope="col">BBA</th>
+          <th scope="col">初期スタックのBB数</th>
+        </tr>
+      </thead>
+      <tbody id="structBody"></tbody>
+    </table>
+  </div>
+  <div class="btn-bar">
+    <button type="button" id="openTimerBtn">ブラインドタイマーで開く</button>
+    <button type="button" class="sub" id="saveBtn">タイマー用ファイルを保存</button>
+  </div>
+  <div class="btn-bar">
+    <button type="button" class="sub" id="copyBtn">共有用テキストをコピー</button>
+    <button type="button" class="sub" id="toggleTextBtn" aria-expanded="false" aria-controls="preview">テキスト形式を見る</button>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <pre class="out" id="preview" style="display:none;margin-top:10px"></pre>
+</section>
+
+<details class="chip-box">
+  <summary>算出方法と注意</summary>
+  <ul class="note" style="line-height:1.7">
+    <li><b>決着目安レベル</b>：総チップ量（人数×初期スタック）÷18 を、BBがはじめて超えるレベルです。そのときBB1つあたりの総チップが約18BBになり、ほぼ決着がつく目安にしています。経験則にもとづく目安で、公式の基準ではありません。最低でもLv.7までは用意します。</li>
+    <li><b>1レベルの長さ</b>：「自動」にすると、目標時間（休憩を除く）をレベル数で割り、5〜30分に丸めます。丸めた場合は、決着目安の時間が目標とずれるので、画面に注意が出ます。分数を固定したときも、決着目安の時間が表示されます。</li>
+    <li><b>休憩</b>：決着目安が120分以上のときだけ入れます。レベル数の半分（最低4レベル）ごとに10分です。</li>
+    <li><b>表の最後</b>：決着目安のあとに、予備として3レベルを足します。</li>
+    <li><b>チップ配分</b>：初期スタックと最小チップ単位から、決め打ちの組み合わせを出しています。全員分の必要枚数も表示します。</li>
+    <li><b>BBA</b>：BBの人だけが支払うアンティで、金額はBBと同額です。ブラインドタイマーには「BBアンティ」として渡されます。</li>
+  </ul>
+</details>
+
+<p class="note">© 2026 poker.jp（MIT-0）</p>
+</main>
+
+<script>
+/**
+ * @file
+ * @brief トーナメント・ストラクチャー自動生成（structure.html）（ブラインド表と初期チップ配分の目安を作る）
+ * @details
+ * ## 構成
+ * - 「CORE」と「END」の目印コメントの間は、画面（DOM）に依存しない部分です。
+ *   `tests/structure.test.js` が、この部分だけを取り出して単体テストします。
+ * - その下が画面処理です（入力の読み取り、表の描画、保存、ブラインドタイマーへの受け渡し）。
+ *
+ * ## 作り方
+ * 1. 総チップ量（人数×初期スタック）から、決着目安のBB（総チップ÷18）を決める。
+ * 2. 進行テンポ・最小チップ単位に合わせたブラインド列から、そのBBに届くレベル（決着目安）を探す。
+ * 3. 1レベルの長さを決める（自動なら目標時間から逆算して5〜30分に丸める）。
+ * 4. 決着目安＋予備3レベルまでを表にし、休憩を入れる。
+ * 5. 結果と、目標とのずれ・注意を `notes` に入れて返す。
+ *
+ * @copyright 2026 poker.jp
+ * @par ライセンス
+ * MIT-0
+ */
+/*CORE*/
+/** @brief 休憩の長さ（分）。 */
+const BREAK_MIN = 10;
+/** @brief 決着目安の最小の位置（添字。6＝Lv.7）。これより早いレベルは決着目安にしない。 */
+const MIN_EST_INDEX = 6;
+/** @brief 決着目安のBBを決める割り算の数。総チップ÷この値。 */
+const END_BB_DIVISOR = 18;
+/** @brief 休憩を入れる、決着目安の時間の下限（分）。これに届かないときは休憩を入れない。 */
+const BREAK_MIN_TOTAL = 120;
+/** @brief 1レベルの長さ（自動）の下限と上限（分）。 */
+const LV_MIN_AUTO = 5;
+/** @brief 同上の上限。 */
+const LV_MAX_AUTO = 30;
+
+/**
+ * @brief ブラインド列（最小単位100を基準にした SB/BB）。
+ * @details 末尾は、総チップ量が非常に大きい（90人×20,000など）ときにも、
+ * 決着目安のBBに届くように伸ばしてある。
+ */
+const SEQUENCES = {
+  turbo: [
+    [50, 100], [100, 200], [150, 300], [200, 400], [300, 600], [500, 1000],
+    [800, 1600], [1000, 2000], [1500, 3000], [2000, 4000], [3000, 6000],
+    [5000, 10000], [8000, 16000], [10000, 20000], [15000, 30000], [25000, 50000],
+    [40000, 80000], [60000, 120000], [100000, 200000]
+  ],
+  standard: [
+    [50, 100], [100, 200], [100, 300], [200, 400], [300, 600], [400, 800],
+    [500, 1000], [600, 1200], [800, 1600], [1000, 2000], [1500, 3000],
+    [2000, 4000], [3000, 6000], [4000, 8000], [5000, 10000], [8000, 16000], [10000, 20000], [15000, 30000],
+    [20000, 40000], [30000, 60000], [50000, 100000], [80000, 160000]
+  ],
+  deep: [
+    [50, 100], [100, 200], [100, 200], [100, 300], [200, 400], [200, 500],
+    [300, 600], [400, 800], [500, 1000], [600, 1200], [800, 1600], [1000, 2000],
+    [1500, 3000], [2000, 4000], [2500, 5000], [3000, 6000], [4000, 8000], [5000, 10000], [8000, 16000], [10000, 20000],
+    [15000, 30000], [20000, 40000], [30000, 60000], [50000, 100000], [80000, 160000]
+  ]
+};
+
+/**
+ * @brief 最小チップ25のときの序盤（BB600の手前まで）。進行テンポごとに別の列にして、差が出るようにしている。
+ * @details 600以上は SEQUENCES から続ける。
+ */
+const HEAD25 = {
+  turbo: [[25, 50], [50, 100], [100, 200], [200, 400]],
+  standard: [[25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [200, 400]],
+  deep: [[25, 50], [50, 100], [75, 150], [100, 200], [125, 250], [150, 300], [200, 400], [250, 500]]
+};
+
+/**
+ * @brief 最小チップ単位 → 初期スタック → 推奨配布チップ `[額面, 枚数]` の表。
+ * @details どの行も、額面×枚数の合計が初期スタックと一致する（テストで確かめている）。
+ */
+const CHIP_TABLE = {
+  25: {
+    3000: [[25, 8], [100, 8], [500, 4]],
+    5000: [[25, 8], [100, 8], [500, 4], [1000, 2]],
+    10000: [[25, 8], [100, 8], [500, 6], [1000, 6]],
+    15000: [[25, 8], [100, 8], [500, 8], [1000, 10]],
+    20000: [[25, 8], [100, 8], [500, 8], [1000, 10], [5000, 1]]
+  },
+  100: {
+    3000: [[100, 10], [500, 4]],
+    5000: [[100, 10], [500, 4], [1000, 2]],
+    10000: [[100, 10], [500, 6], [1000, 6]],
+    15000: [[100, 10], [500, 8], [1000, 10]],
+    20000: [[100, 10], [500, 6], [1000, 6], [5000, 2]]
+  },
+  500: {
+    3000: [[500, 6]],
+    5000: [[500, 6], [1000, 2]],
+    10000: [[500, 8], [1000, 6]],
+    15000: [[500, 10], [1000, 10]],
+    20000: [[500, 10], [1000, 10], [5000, 1]]
+  }
+};
+
+/**
+ * @brief 数値を整数に丸め、範囲外や数値でないときは既定値を返す。
+ * @param v 値
+ * @param min 下限
+ * @param max 上限
+ * @param def 既定値
+ * @return 整数
+ */
+function clampInt(v, min, max, def) {
+  if (v === '' || v == null) return def;
+  v = +v;
+  if (!isFinite(v)) return def;
+  return Math.max(min, Math.min(max, Math.round(v)));
+}
+
+/**
+ * @brief 推奨配布チップを返す。表にない初期スタックのときは、大きい額面から順に最大10枚ずつ使う方法で作る。
+ * @param stack 初期スタック
+ * @param minChip 最小チップ単位（25 / 100 / 500）
+ * @return `[額面, 枚数]` の配列（額面の小さい順）。合計は stack になる（最小額面で割り切れるとき）。
+ */
+function chipsFor(stack, minChip) {
+  const t = CHIP_TABLE[minChip] && CHIP_TABLE[minChip][stack];
+  if (t) return t.map(function (x) { return x.slice(); });
+  const dens = { 25: [25, 100, 500, 1000, 5000], 100: [100, 500, 1000, 5000], 500: [500, 1000, 5000] }[minChip] || [25];
+  let rest = stack;
+  const out = [];
+  dens.slice(1).reverse().forEach(function (d) {
+    const use = Math.min(Math.floor(rest / d), 10);
+    if (use > 0) { out.unshift([d, use]); rest -= use * d; }
+  });
+  if (rest > 0) out.unshift([dens[0], Math.round(rest / dens[0])]);
+  return out;
+}
+
+/**
+ * @brief 条件に合う、ブラインドの列を作る。
+ * @details 最小チップで支払えない額（SB・BB が最小単位の倍数でない）のレベルは除き、
+ * 同じ額が続くときは1つにまとめる。最小チップ500のときは、列を5倍にして使う。
+ * @param pace 進行テンポ（'turbo' / 'standard' / 'deep'）
+ * @param minChip 最小チップ単位（25 / 100 / 500）
+ * @return `[SB, BB]` の配列
+ */
+function buildSequence(pace, minChip) {
+  const scale = minChip === 500 ? 5 : 1;
+  let seq = SEQUENCES[pace].map(function (x) { return [x[0] * scale, x[1] * scale]; });
+  if (minChip === 25) {
+    seq = HEAD25[pace].concat(seq.filter(function (x) { return x[1] >= 600; }));
+  }
+  seq = seq.filter(function (x) { return x[0] % minChip === 0 && x[1] % minChip === 0; });
+  return seq.filter(function (x, i, a) { return !(i && a[i - 1][0] === x[0] && a[i - 1][1] === x[1]); });
+}
+
+/**
+ * @brief ストラクチャーを作る。
+ * @details 画面に依存しない。範囲外の入力は丸めて計算する。
+ * `notes` は `{warn:boolean, text:string}` の配列（warn=true は、結果を見直してほしい注意）。
+ * @param o 条件。次の項目をもつ。
+ *   - players: 参加人数（2〜999）
+ *   - seats: 1テーブルの席数（2〜10）
+ *   - duration: 目標時間（分）
+ *   - stack: 初期スタック
+ *   - pace: 進行テンポ（'turbo' / 'standard' / 'deep'）
+ *   - minChip: 最小チップ単位（25 / 100 / 500）
+ *   - bba: BBアンティを始めるレベル（0＝なし）
+ *   - levelMin: 1レベルの分（'auto'＝目標時間から決める）
+ *   - breaks: 休憩（'auto'＝あり、'none'＝なし）
+ * @return 結果。
+ *   - rows: 表の行。レベル `{isBreak:false, lv, min, elapsed, sb, bb, bba, isEst}`、休憩 `{isBreak:true, label, min, elapsed}`
+ *   - est: 決着目安の `{lv, elapsed}`
+ *   - lvMin / every / brk: 1レベルの分、休憩の間隔（レベル数）、休憩の分
+ *   - totalChips / tables / chips / chipPieces / startBB
+ *   - timerSet: ブラインドタイマーに渡すセット
+ *   - text: 共有用テキスト
+ *   - notes: 注意
+ */
+function generate(o) {
+  const notes = [];
+  const players = clampInt(o.players, 2, 999, 9);
+  if (+o.players !== players) notes.push({ warn: false, text: '参加人数は2〜999人の整数にして計算しています（' + players + '人）。' });
+  const seats = clampInt(o.seats, 2, 10, 9);
+  const duration = clampInt(o.duration, 30, 720, 120);
+  const stack = clampInt(o.stack, 1000, 1000000, 3000);
+  const pace = SEQUENCES[o.pace] ? o.pace : 'standard';
+  const minChip = [25, 100, 500].indexOf(+o.minChip) >= 0 ? +o.minChip : 25;
+  const bbaStart = clampInt(o.bba, 0, 99, 0);
+  const auto = o.levelMin === 'auto';
+  const fixedMin = auto ? 0 : clampInt(o.levelMin, 1, 99, 10);
+  const useBreaks = o.breaks === 'auto';
+
+  const totalChips = players * stack;
+  const targetEndBB = Math.round(totalChips / END_BB_DIVISOR);
+  const seq = buildSequence(pace, minChip);
+
+  // 決着目安のレベル（添字）
+  let estIndex = seq.findIndex(function (x) { return x[1] >= targetEndBB; });
+  if (estIndex < 0) {
+    estIndex = seq.length - 1;
+    notes.push({ warn: true, text: '総チップ量が多く、ブラインド表の最後でも決着目安のBB（約' + targetEndBB.toLocaleString('ja-JP') + '）に届きません。最終レベルを決着目安にしています。' });
+  } else if (estIndex < MIN_EST_INDEX) {
+    estIndex = Math.min(seq.length - 1, MIN_EST_INDEX);
+  }
+
+  // 休憩の間隔
+  const brk = BREAK_MIN;
+  let every = 0;
+  if (useBreaks) {
+    const approx = auto ? duration : (estIndex + 1) * fixedMin;
+    if (approx >= BREAK_MIN_TOTAL) {
+      every = Math.max(4, Math.floor((estIndex + 1) / 2));
+    } else {
+      notes.push({ warn: false, text: '決着目安が' + BREAK_MIN_TOTAL + '分に届かないため、休憩は入れていません。' });
+    }
+  }
+
+  // 1レベルの長さ
+  let lvMin;
+  if (auto) {
+    const breakTime = every ? Math.floor(estIndex / every) * brk : 0;
+    const ideal = (duration - breakTime) / (estIndex + 1);
+    lvMin = Math.max(LV_MIN_AUTO, Math.min(LV_MAX_AUTO, Math.round(ideal)));
+    if (Math.round(ideal) !== lvMin) {
+      notes.push({ warn: true, text: '目標' + duration + '分に合わせると1レベルが約' + Math.round(ideal) + '分になりますが、' + LV_MIN_AUTO + '〜' + LV_MAX_AUTO + '分の範囲に収めて' + lvMin + '分にしています。' });
+    }
+  } else {
+    lvMin = fixedMin;
+  }
+
+  // 表
+  const maxLevels = Math.min(seq.length, estIndex + 4);
+  const rows = [];
+  let elapsed = 0;
+  let estElapsed = 0;
+  for (let i = 0; i < maxLevels; i++) {
+    const lv = i + 1;
+    const sb = seq[i][0];
+    const bb = seq[i][1];
+    elapsed += lvMin;
+    rows.push({ isBreak: false, lv: lv, min: lvMin, elapsed: elapsed, sb: sb, bb: bb, bba: bbaStart > 0 && lv >= bbaStart ? bb : 0, isEst: i === estIndex });
+    if (i === estIndex) estElapsed = elapsed;
+    if (every > 0 && lv % every === 0 && i < maxLevels - 1) {
+      elapsed += brk;
+      rows.push({ isBreak: true, label: '休憩・カラーアップ（' + brk + '分）', min: brk, elapsed: elapsed });
+    }
+  }
+
+  // 目標時間とのずれ
+  if (Math.abs(estElapsed - duration) > Math.max(10, duration * 0.15)) {
+    notes.push({
+      warn: true,
+      text: auto
+        ? '決着目安は約' + estElapsed + '分で、目標の' + duration + '分と差があります。人数・初期スタック・進行テンポを変えると近づきます。'
+        : '1レベル' + lvMin + '分のままだと決着目安は約' + estElapsed + '分で、目標の' + duration + '分と差があります。「1レベルの長さ」を「自動」にすると目標に近づきます。'
+    });
+  }
+
+  // 開始時のスタック
+  const first = rows[0];
+  const startBB = Math.round(stack / first.bb);
+  if (startBB < 20) {
+    notes.push({ warn: true, text: '初期スタックが開始時に' + startBB + 'BBしかありません。初期スタックを増やすか、最小チップ単位を小さくしてください。' });
+  }
+
+  // チップ
+  const chips = chipsFor(stack, minChip);
+  const chipPieces = chips.map(function (c) { return [c[0], c[1] * players]; });
+
+  // ブラインドタイマー用
+  const paceName = { turbo: 'ターボ', standard: 'スタンダード', deep: 'ディープ' }[pace];
+  const levels = rows.filter(function (x) { return !x.isBreak; });
+  const timerSet = {
+    name: players + '人・約' + estElapsed + '分・' + paceName,
+    min: lvMin,
+    every: every,
+    brk: brk,
+    bba: bbaStart > 0,
+    lv: levels.map(function (x) { return x.bba ? x.sb + ' ' + x.bb + ' ' + x.bba : x.sb + ' ' + x.bb; }).join('\n')
+  };
+
+  // 共有用テキスト
+  const fmt = function (n) { return n.toLocaleString('ja-JP'); };
+  const tables = Math.ceil(players / seats);
+  const lines = [];
+  lines.push('【ポーカートーナメント進行表】');
+  lines.push('参加：' + players + '人（' + tables + '卓） ／ 初期スタック：' + fmt(stack) + '（1Lv ' + lvMin + '分）');
+  lines.push('配布チップ：' + chips.map(function (c) { return fmt(c[0]) + '×' + c[1] + '枚'; }).join(' / '));
+  lines.push('');
+  rows.forEach(function (r) {
+    if (r.isBreak) {
+      lines.push('--- ' + r.label + '（〜' + r.elapsed + '分） ---');
+    } else {
+      lines.push('Lv.' + String(r.lv).padStart(2, '0') + ' [〜' + r.elapsed + '分] ' + fmt(r.sb) + '/' + fmt(r.bb) +
+        (r.bba ? ' (BBA ' + fmt(r.bba) + ')' : '') + (r.isEst ? ' ★決着目安' : ''));
+    }
+  });
+
+  return {
+    rows: rows,
+    est: { lv: estIndex + 1, elapsed: estElapsed },
+    lvMin: lvMin, every: every, brk: brk,
+    totalChips: totalChips, tables: tables, chips: chips, chipPieces: chipPieces, startBB: startBB,
+    players: players, stack: stack,
+    timerSet: timerSet, text: lines.join('\n'), notes: notes
+  };
+}
+/*END*/
+
+/** @brief 保存のキー（localStorage）。 */
+const KEY = 'pokerjp-structure:v1';
+/** @brief 入力欄の id の一覧。 */
+const IDS = ['players', 'seats', 'duration', 'stack', 'pace', 'minChip', 'bba', 'levelMin', 'breaks'];
+/** @brief 最後に作った結果。ボタンの動作で使う。 */
+let current = null;
+
+/**
+ * @brief 要素を id で取る。
+ * @param id 要素の id
+ * @return 要素
+ */
+function $(id) { return document.getElementById(id); }
+
+/**
+ * @brief 数値を日本語の桁区切りの文字列にする。
+ * @param n 数値
+ * @return 例: "1,234"
+ */
+function fmtNum(n) { return n.toLocaleString('ja-JP'); }
+
+/**
+ * @brief 入力欄の値を集める。
+ * @return generate に渡す条件
+ */
+function readInputs() {
+  const o = {};
+  IDS.forEach(function (id) { o[id] = $(id).value; });
+  return o;
+}
+
+/**
+ * @brief 保存した入力を戻す。選択肢にない値は無視する。
+ */
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d || typeof d !== 'object') return;
+    IDS.forEach(function (id) {
+      const el = $(id);
+      const v = d[id];
+      if (typeof v !== 'string') return;
+      if (el.tagName === 'SELECT') {
+        if (Array.prototype.some.call(el.options, function (op) { return op.value === v; })) el.value = v;
+      } else if (v !== '') {
+        el.value = v;
+      }
+    });
+  } catch (e) { /* 壊れた保存データは無視する */ }
+}
+
+/** @brief 入力を保存する。保存できない環境では何もしない。 */
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(readInputs())); } catch (e) { /* 何もしない */ }
+}
+
+/**
+ * @brief 結果を画面に描く。表と注意はすべて数値と固定の文なので、そのまま HTML にできる。
+ * @param r generate の結果
+ */
+function render(r) {
+  $('statLvMin').textContent = r.lvMin + '分';
+  $('statTotalChips').textContent = fmtNum(r.totalChips);
+  $('statEstLv').textContent = 'Lv.' + r.est.lv;
+  $('statEstTime').textContent = '約' + r.est.elapsed + '分';
+  $('chipDist').innerHTML = r.chips.map(function (c) { return '<span class="chip-tag">' + fmtNum(c[0]) + ' × ' + c[1] + '枚</span>'; }).join('');
+  $('chipTotal').textContent = r.chipPieces.map(function (c) { return fmtNum(c[0]) + '×' + fmtNum(c[1]) + '枚'; }).join(' / ');
+  $('notes').innerHTML = r.notes.map(function (n) { return '<p class="note' + (n.warn ? ' warn' : '') + '">' + n.text + '</p>'; }).join('');
+
+  $('structBody').innerHTML = r.rows.map(function (row) {
+    if (row.isBreak) return '<tr class="is-break"><td colspan="6">☕ ' + row.label + '（〜' + row.elapsed + '分）</td></tr>';
+    return '<tr class="' + (row.isEst ? 'is-est' : '') + '"><td>' + row.lv + '</td><td>' + row.min + '分</td><td>' + row.elapsed + '分</td>' +
+      '<td><strong>' + fmtNum(row.sb) + ' / ' + fmtNum(row.bb) + '</strong>' + (row.isEst ? '<span class="badge">決着目安</span>' : '') + '</td>' +
+      '<td>' + (row.bba ? fmtNum(row.bba) : '-') + '</td><td>' + Math.round(r.stack / row.bb) + 'BB</td></tr>';
+  }).join('');
+  $('preview').textContent = r.text;
+}
+
+/** @brief 入力を読み、結果を作って描く。 */
+function update() {
+  $('status').textContent = '';
+  current = generate(readInputs());
+  render(current);
+  persist();
+}
+
+$('openTimerBtn').addEventListener('click', function () {
+  location.href = 'blind-timer.html#set=' + encodeURIComponent(JSON.stringify(current.timerSet));
+});
+
+/** ブラインドタイマーの「読み込み」で使える形式で保存する。 */
+$('saveBtn').addEventListener('click', function () {
+  const data = { app: 'pokerjp-blind-timer', v: 1, sets: { structure: current.timerSet } };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' }));
+  a.download = 'blind-set-structure.json';
+  a.click();
+  setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+});
+
+/** 共有用テキストをクリップボードにコピーする。できなかったときはそう表示する。 */
+$('copyBtn').addEventListener('click', async function () {
+  const text = $('preview').textContent;
+  const status = $('status');
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = 'クリップボードにコピーしました。';
+    return;
+  } catch (e) { /* 下の方法を試す */ }
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+  document.body.removeChild(ta);
+  status.textContent = ok ? 'クリップボードにコピーしました。' : 'コピーできませんでした。「テキスト形式を見る」から選んでコピーしてください。';
+});
+
+$('toggleTextBtn').addEventListener('click', function () {
+  const pre = $('preview');
+  const show = pre.style.display === 'none';
+  pre.style.display = show ? 'block' : 'none';
+  this.setAttribute('aria-expanded', String(show));
+  this.textContent = show ? 'テキスト形式を隠す' : 'テキスト形式を見る';
+});
+
+IDS.forEach(function (id) {
+  $(id).addEventListener($(id).tagName === 'SELECT' ? 'change' : 'input', update);
+});
+
+restore();
+update();
+</script>
+</body>
+</html>

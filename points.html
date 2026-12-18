@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<!-- Copyright (c) 2026 poker.jp -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="../favicon.ico" sizes="any">
+<title>ポイント配分表 | poker.jp</title>
+<meta name="description" content="参加人数から順位ごとのポイント配分を作成できる、ポーカー大会やホームゲーム向けのツールです。">
+<link rel="canonical" href="https://poker.jp/tourney/points.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="poker.jp">
+<meta property="og:title" content="ポイント配分表 | poker.jp">
+<meta property="og:description" content="参加人数から順位ごとのポイント配分を作成できる、ポーカー大会やホームゲーム向けのツールです。">
+<meta property="og:url" content="https://poker.jp/tourney/points.html">
+<meta property="og:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ポイント配分表 | poker.jp">
+<meta name="twitter:description" content="参加人数から順位ごとのポイント配分を作成できる、ポーカー大会やホームゲーム向けのツールです。">
+<meta name="twitter:image" content="https://poker.jp/ogp.png">
+<meta name="twitter:image:alt" content="poker.jp ♠ 日本語ポーカー情報サイト">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "poker.jp", "item": "https://poker.jp/"}, {"@type": "ListItem", "position": 2, "name": "ポイント配分表", "item": "https://poker.jp/tourney/points.html"}]}</script>
+<style>a:where(:link,:visited){color:var(--gold,#e0b659)}
+details summary{cursor:pointer;color:var(--gold)}
+:root{--bg:#0f3b2e;--panel:#0a2a20;--ink:#f4efdf;--mute:#9fb8a9;--gold:#e0b659;--warn:#ff8a5c;--line:#2c5a49}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",system-ui,sans-serif;line-height:1.5}
+main{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 32px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:20px;margin:0}
+.r{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+input,select,button{font:inherit;color:var(--ink)}
+input,select{font-size:20px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;font-variant-numeric:tabular-nums}
+button{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:11px;cursor:pointer}
+button:hover{border-color:var(--gold)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tot{font-size:14px;color:var(--mute);margin-bottom:10px}.tot b{color:var(--gold);font-size:26px;font-variant-numeric:tabular-nums}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:18px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--mute);font-size:13px;font-weight:400}
+tbody tr:first-child td{color:var(--gold);font-weight:700}
+.mt{font-size:12px;color:var(--mute)}
+.wn{font-size:13px;color:var(--warn);margin:0 0 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media print{body{background:#fff;color:#000}.np{display:none}.card{background:#fff;border-color:#999}th,td{border-color:#999}.tot b,tbody tr:first-child td{color:#000}.wn{color:#000}}
+</style>
+<style>.pj-bc ol{display:flex;flex-wrap:wrap;margin:0;padding:0;list-style:none;font-size:14px;line-height:1.5;color:var(--mute,var(--text-muted,#9fb8a9))}.pj-bc li{margin:0}.pj-bc li+li::before{content:"›";margin:0 8px}.pj-bc a{color:inherit;text-decoration:none}.pj-bc a:hover,.pj-bc a:focus-visible{color:var(--gold,#e0b659)}</style>
+</head>
+<body>
+<main>
+<div class="pj-bc np" role="navigation" aria-label="パンくずリスト"><ol><li><a href="../index.html">♠ poker.jp</a></li><li aria-current="page">ポイント配分表</li></ol></div>
+<h1>ポイント配分表</h1>
+<div class="r np">
+ <label>参加人数（1〜999）<input id="n" type="number" inputmode="numeric" min="1" max="999" step="1" placeholder="例 12"></label>
+ <label>1人あたりのポイント（整数）<input id="e" type="number" inputmode="numeric" min="0" max="1000000" step="1" placeholder="例 100"></label>
+</div>
+<div class="r np"><label>入賞数（空欄＝自動：約15%）<input id="k" type="number" inputmode="decimal" min="1" placeholder="自動"></label><label>指定方法<select id="u"><option value="n">人数で指定</option><option value="p">％で指定</option></select></label></div>
+<label class="np">1位の割合（％、空欄＝自動）<input id="f" type="number" inputmode="decimal" min="1" max="99" step="0.1" placeholder="自動"></label>
+<label class="np">参加ポイント（参加者全員に必ず付与、空欄＝なし）<input id="q" type="number" inputmode="numeric" min="0" step="1" placeholder="なし"></label>
+<div class="card" id="out">
+ <div id="tot" aria-live="polite"></div>
+ <div id="res"></div>
+</div>
+<button class="np" id="pr" type="button">印刷</button>
+<details class="card np"><summary>配分割合の根拠</summary>
+<ul class="mt" style="line-height:1.7">
+<li><b>入賞数（自動）</b>：参加人数の15%を四捨五入（最低1、最大50）。15%はこのツールの初期設定で、人数または％で変更できます。手入力した入賞数も、参加人数と50位を上限に丸めます。</li>
+<li><b>1〜6位</b>：よく見かける配分の形を参考に、このツールで用意した例です（1位のみ100%、2位まで65/35、3位まで50/30/20、4位まで45/27/18/10、5位まで40/25/17/12/6、6位まで36/24/16/11/8/5）。公式の基準や統計に基づくものではありません。</li>
+<li><b>入賞数が7以上のとき</b>：1位から順に一定の比率で減らし、最下位が1位の約1/8になるよう計算しています（6位までの例で1位:最下位がおよそ7:1なので、それに近づけた設定です）。入賞数が多くても、下位の配分の割合が0にならないようにするためです。</li>
+<li><b>1位の割合を指定した場合</b>：1位は指定した値にし、残りは2位以下の元の比率のまま按分します。</li>
+<li><b>参加ポイント</b>：持ち寄りの配分とは別枠で、参加者全員に同じ値を加えます。割合は持ち寄りポイントの配分だけに適用され、参加ポイントは含みません。</li>
+<li><b>端数</b>：切り捨てた分はすべて1位に加えます。合計は常に総ポイントと一致します。総ポイントが少ないと、下位が0ptになることがあります（その場合は画面に注意が出ます）。</li>
+<li><b>入力の範囲</b>：参加人数は999人、1人あたりのポイントは1,000,000ptまでです。小数を入れた場合は切り捨てます。</li>
+</ul></details>
+<div class="mt">ポイントは現金・景品と交換しない前提の、得点管理用ツールです。端数は1位に加えています。</div>
+<p class="mt">&copy; 2026 poker.jp（MIT-0）</p>
+</main>
+<script>
+/**
+ * @file
+ * @brief ポイント配分表（points.html）（参加人数と1人あたりのポイントから、順位ごとの配分ポイントを計算する）
+ * @details
+ * ## 構成
+ * - 「CORE」と「END」の目印コメントの間は、画面（DOM）に依存しない計算部分です。
+ *   `tests/points.test.js` が、この部分だけを取り出して単体テストします。
+ * - その下は、入力欄の読み書きと表の描画です。
+ *
+ * ## 計算の流れ
+ * 1. 入力を丸める（人数 1〜999、ポイント 0〜1,000,000 の整数）。
+ * 2. 入賞数 k を決める（自動は人数の15%、最大50）。
+ * 3. 順位ごとの割合を決める（1〜6位は固定の例、7以上は等比で減らす）。
+ * 4. 割合 × 総ポイントを切り捨て、端数をすべて1位に足す。
+ *
+ * ポイントは現金・景品と交換しない前提の、得点管理用です。
+ *
+ * @copyright 2026 poker.jp
+ * @par ライセンス
+ * MIT-0
+ */
+/*CORE*/
+/** @brief 参加人数の上限。 */
+const MAX_PLAYERS = 999;
+/** @brief 1人あたりのポイントの上限。合計が安全な整数（2^53）に収まるようにする。 */
+const MAX_POINT = 1000000;
+/** @brief 入賞数の上限。 */
+const MAX_PRIZES = 50;
+/** @brief 入賞数を自動にしたときの、参加人数に対する割合。 */
+const AUTO_RATE = 0.15;
+/**
+ * @brief 入賞数 1〜6 のときの割合（％）の例。
+ * @details 公式の基準や統計に基づくものではなく、このツールで用意した例です。
+ */
+const PRESETS = {
+  1: [100],
+  2: [65, 35],
+  3: [50, 30, 20],
+  4: [45, 27, 18, 10],
+  5: [40, 25, 17, 12, 6],
+  6: [36, 24, 16, 11, 8, 5]
+};
+
+/**
+ * @brief 入賞数 k が7以上のときの割合（％）を、等比数列で作る。
+ * @details 最下位が1位の 1/8 になるように公比を決める。
+ * @param k 入賞数（2以上）
+ * @return 長さ k の配列。合計は100。
+ */
+function geoShares(k) {
+  const ratio = Math.pow(1 / 8, 1 / (k - 1));
+  const w = Array.from({ length: k }, function (_, i) { return Math.pow(ratio, i); });
+  const total = w.reduce(function (a, b) { return a + b; }, 0);
+  return w.map(function (x) { return x / total * 100; });
+}
+
+/**
+ * @brief 入賞数 k の標準の割合（％）を返す。
+ * @param k 入賞数（1以上）
+ * @return 長さ k の配列。合計は100。
+ */
+function baseShares(k) {
+  return PRESETS[k] ? PRESETS[k].slice() : geoShares(k);
+}
+
+/**
+ * @brief 配分を計算する。
+ * @details 画面に依存しない。人数・ポイントが未入力、または不正なときは `{ready:false}` を返す。
+ * 注意事項は `notes` に `{warn:boolean, text:string}` で入る（warn=true は、結果を見直してほしい注意）。
+ * @param i 入力。値は数値または文字列（空欄は ''）。次の項目をもつ。
+ *   - n: 参加人数
+ *   - e: 1人あたりのポイント
+ *   - k: 入賞数（空欄＝自動）
+ *   - u: 入賞数の指定方法（'n'＝人数、'p'＝％）
+ *   - f: 1位の割合（％、空欄＝自動）
+ *   - q: 参加ポイント（全員に付与、空欄＝なし）
+ * @return `{ready:true, n, e, k, pool, shares, pts, q, notes}` または `{ready:false}`
+ *   - shares: 順位ごとの割合（％）
+ *   - pts: 順位ごとの配分ポイント（合計は pool と一致）
+ *   - pool: 総ポイント（n × e）
+ */
+function allocate(i) {
+  const notes = [];
+  let n = Math.floor(+i.n);
+  if (!(n >= 1) || i.e === '' || i.e == null || !(+i.e >= 0)) return { ready: false };
+
+  if (n > MAX_PLAYERS) {
+    n = MAX_PLAYERS;
+    notes.push({ warn: true, text: '参加人数は' + MAX_PLAYERS + '人までです。' + MAX_PLAYERS + '人として計算しています。' });
+  }
+  let e = Math.floor(+i.e);
+  if (e !== +i.e) notes.push({ warn: false, text: '1人あたりのポイントの小数は切り捨てています。' });
+  if (e > MAX_POINT) {
+    e = MAX_POINT;
+    notes.push({ warn: true, text: '1人あたりのポイントは' + MAX_POINT.toLocaleString('ja-JP') + 'ptまでです。この値で計算しています。' });
+  }
+
+  // 入賞数
+  const v = +i.k;
+  let k;
+  if (v > 0) {
+    k = i.u === 'p' ? Math.max(1, Math.round(n * v / 100)) : Math.max(1, Math.floor(v));
+  } else {
+    k = Math.max(1, Math.round(n * AUTO_RATE));
+  }
+  const wanted = k;
+  k = Math.min(k, n, MAX_PRIZES);
+  if (v > 0 && k < wanted) {
+    notes.push({
+      warn: true,
+      text: wanted > n
+        ? '入賞数が参加人数を超えているため、' + n + '位までにしています。'
+        : '入賞数は最大' + MAX_PRIZES + '位までです。' + MAX_PRIZES + '位までにしています。'
+    });
+  }
+
+  // 割合
+  let p = baseShares(k);
+  const f = +i.f;
+  if (f > 0) {
+    if (k < 2) {
+      notes.push({ warn: false, text: '入賞が1位のみのため、1位は100%です。' });
+    } else if (f >= 100) {
+      notes.push({ warn: true, text: '1位の割合は100％未満にしてください（自動の割合を表示中）。' });
+    } else {
+      const rest = p.slice(1);
+      const t = rest.reduce(function (a, b) { return a + b; }, 0);
+      p = [f].concat(rest.map(function (x) { return x * (100 - f) / t; }));
+      if (p[0] < p[1]) notes.push({ warn: true, text: '1位の割合が2位より低くなっています。' });
+    }
+  }
+
+  // ポイント（切り捨て、端数は1位）
+  const pool = n * e;
+  const pts = p.map(function (x) { return Math.floor(pool * x / 100); });
+  pts[0] += pool - pts.reduce(function (a, b) { return a + b; }, 0);
+  const zeros = pts.filter(function (x) { return x === 0; }).length;
+  if (zeros > 0) {
+    notes.push({
+      warn: true,
+      text: '総ポイントが少ないため、' + zeros + '人分の配分が0ptになっています。入賞数を減らすか、ポイントを増やしてください。'
+    });
+  }
+
+  // 参加ポイント
+  let q = Math.max(0, Math.floor(+i.q) || 0);
+  if (q > MAX_POINT) q = MAX_POINT;
+
+  return { ready: true, n: n, e: e, k: k, pool: pool, shares: p, pts: pts, q: q, notes: notes };
+}
+/*END*/
+
+/** @brief 保存のキー（localStorage）。 */
+const KEY = 'pokerjp-points:v2';
+/** @brief 入力欄の値（すべて文字列）。 */
+const state = { n: '', e: '', k: '', u: 'n', f: '', q: '' };
+
+/**
+ * @brief 要素を id で取る。
+ * @param id 要素の id
+ * @return 要素
+ */
+function $(id) { return document.getElementById(id); }
+
+/**
+ * @brief 数値を日本語の桁区切りの文字列にする。
+ * @param x 数値
+ * @return 例: "1,234"
+ */
+function jp(x) { return x.toLocaleString('ja-JP'); }
+
+/** @brief 入力の状態を保存する。保存できない環境では何もしない。 */
+function persist() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* 保存できなくても計算はできる */ }
+}
+
+/**
+ * @brief 保存した入力を読み込む。文字列と数値以外、不明な項目は捨てる。
+ */
+function restore() {
+  try {
+    const d = JSON.parse(localStorage.getItem(KEY) || 'null');
+    if (!d || typeof d !== 'object') return;
+    Object.keys(state).forEach(function (key) {
+      if (typeof d[key] === 'string' || typeof d[key] === 'number') state[key] = String(d[key]);
+    });
+    if (state.u !== 'p') state.u = 'n';
+  } catch (e) { /* 壊れた保存データは無視する */ }
+}
+
+/**
+ * @brief 結果を画面に描く（表の中身は数値と固定の文だけなので、そのまま HTML にできる）。
+ */
+function render() {
+  const r = allocate(state);
+  if (!r.ready) {
+    $('tot').innerHTML = '<div class="mt">参加人数と1人あたりのポイントを入力してください。</div>';
+    $('res').innerHTML = '';
+    return;
+  }
+  const withQ = r.q > 0;
+  $('tot').innerHTML = '<div class="tot">' + r.n + '人 × ' + jp(r.e) + 'pt ＝ 総ポイント <b>' + jp(r.pool) + '</b>pt' +
+    (withQ ? '<br><span style="font-size:14px">＋ 参加ポイント 全員に' + jp(r.q) + 'pt（別枠・計' + jp(r.n * r.q) + 'pt）</span>' : '') + '</div>';
+
+  const notes = r.notes.map(function (x) {
+    return x.warn ? '<p class="wn">' + x.text + '</p>' : '<p class="mt">' + x.text + '</p>';
+  }).join('');
+  const rows = r.pts.map(function (v, idx) {
+    return '<tr><td>' + (idx + 1) + '位</td><td>' + Number(r.shares[idx].toFixed(1)) + '%</td><td>' + jp(v) + 'pt</td>' +
+      (withQ ? '<td>' + jp(v + r.q) + 'pt</td>' : '') + '</tr>';
+  }).join('');
+  const outside = withQ && r.k < r.n
+    ? '<tr><td>入賞外</td><td>—</td><td>0pt</td><td>' + jp(r.q) + 'pt</td></tr>' : '';
+
+  $('res').innerHTML = '<div class="mt" style="margin-bottom:8px">入賞 ' + r.k + '位まで（参加者の' + Number((r.k / r.n * 100).toFixed(1)) + '%）</div>' + notes +
+    '<table><caption class="sr">順位ごとの配分ポイント</caption><thead><tr><th scope="col">順位</th><th scope="col">割合</th><th scope="col">配分ポイント</th>' +
+    (withQ ? '<th scope="col">参加ポイント込み</th>' : '') + '</tr></thead><tbody>' + rows + outside + '</tbody></table>';
+}
+
+/**
+ * @brief 入力欄を state に結びつけ、変更のたびに保存して描き直す。
+ * @param id 入力欄の id（state のキーと同じ）
+ * @param ev イベント名（'input' または 'change'）
+ */
+function bind(id, ev) {
+  $(id).addEventListener(ev, function () {
+    state[id] = $(id).value;
+    persist();
+    render();
+  });
+}
+
+restore();
+['n', 'e', 'k', 'f', 'q'].forEach(function (id) { $(id).value = state[id]; bind(id, 'input'); });
+$('u').value = state.u;
+bind('u', 'change');
+$('pr').addEventListener('click', function () { window.print(); });
+render();
+</script>
+</body>
+</html>
