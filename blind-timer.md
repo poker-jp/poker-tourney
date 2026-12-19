@@ -1,6 +1,6 @@
 # ブラインドタイマー
 
-ファイル: [`tourney/blind-timer.html`](../tourney/blind-timer.html)
+ファイル: [`blind-timer.html`](blind-timer.html)
 
 トーナメントやホームゲームで、ブラインドのレベルと残り時間を大きく表示するタイマーです。ブレイク、音、全画面表示に対応しています。
 

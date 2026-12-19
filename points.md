@@ -1,6 +1,6 @@
 # ポイント配分表
 
-ファイル: [`tourney/points.html`](../tourney/points.html)
+ファイル: [`points.html`](points.html)
 
 参加人数と、1人あたりのポイントから、順位ごとのポイント配分の表を作ります。ホームゲームや、リーグ戦の得点管理に使えます。
 

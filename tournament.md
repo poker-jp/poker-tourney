@@ -1,6 +1,6 @@
 # トーナメント管理
 
-ファイル: [`tourney/tournament.html`](../tourney/tournament.html)
+ファイル: [`tournament.html`](tournament.html)
 
 ポーカー大会の進行を助けるツールです。参加者の登録、席決め、脱落と順位の記録、追加参加（レイトレジスト）、テーブルのバランス調整、プレーヤーに見せる表示用画面に対応します。
 

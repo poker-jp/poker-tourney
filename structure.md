@@ -1,6 +1,6 @@
 # ストラクチャー自動生成
 
-ファイル: [`tourney/structure.html`](../tourney/structure.html)
+ファイル: [`structure.html`](structure.html)
 
 参加人数や遊びたい時間などを選ぶと、ブラインド表（ストラクチャー）と、初期チップの配り方の目安を作ります。できた表は、ボタン1つで[ブラインドタイマー](blind-timer.md)に渡せます。
 
